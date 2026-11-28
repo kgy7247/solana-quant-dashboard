@@ -1,46 +1,23 @@
 {
-  "generated_at": 1795906155,
+  "generated_at": 1795908553,
   "wallet": "CBg7bCawmBztNwC3wEf8HoxABzFqVzJ5wSvBwHhnWG5L",
   "base_currency": "USDC",
-  "sol": 0.063934874,
-  "sol_usd": 70.5,
-  "usdc": 94.803195,
+  "sol": 0.063895113,
+  "sol_usd": 70.56,
+  "usdc": 136.295892,
   "tokens": [
     {
       "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-      "amount": 94.803195,
+      "amount": 136.295892,
       "symbol": "USDC",
       "usd_price": 1.0,
-      "usd_value": 94.803195,
+      "usd_value": 136.295892,
       "change24": 0.0,
       "rent_sol": 0.00148844
-    },
-    {
-      "mint": "4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump",
-      "amount": 6058.604628,
-      "symbol": "mihao",
-      "usd_price": 0.006888,
-      "usd_value": 41.731668677664004,
-      "change24": 27.7,
-      "rent_sol": 0.00151384
     }
   ],
-  "total_usd": 141.042272294664,
-  "positions_meta": {
-    "4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump": {
-      "symbol": "mihao",
-      "entry_usdc": 40.63,
-      "entry_sol": null,
-      "entry_time": 1795906134.949778,
-      "entry_price_sol": null,
-      "entry_price_usdc": 0.00670616462,
-      "sol_usd_entry": 70.47,
-      "entry_price_usd": null,
-      "entry_usd": 40.63,
-      "ata_rent_sol": 0.00148844,
-      "basis": "swap_pure_usdc"
-    }
-  },
+  "total_usd": 140.80433117328002,
+  "positions_meta": {},
   "sol_history": [
     [
       1794697200000,
@@ -1387,8 +1364,8 @@
       70.30599097595895
     ],
     [
-      1795906060000,
-      70.47552027078734
+      1795908450000,
+      70.56974626125422
     ]
   ],
   "accounting_basis": "swap_pure_usdc",
