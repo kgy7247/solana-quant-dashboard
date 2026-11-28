@@ -1,5 +1,24 @@
 {
-  "positions": {},
+  "positions": {
+    "4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump": {
+      "symbol": "mihao",
+      "entry_usdc": 40.63,
+      "usdc_spent": 40.63,
+      "entry_time": 1795906134.949778,
+      "buy_sig": "3d7trvhCMHsGp8UQBLKgYTrNWKNKenEWDi4dkTjodgoEvdcSxPArc6svvFw6jyxoEUADDGygehPozN8KrqzRoA5J",
+      "atr_pct": 5.13,
+      "stop_loss_pct": -5.0,
+      "strategy_version": 9,
+      "ata_rent_sol": 0.00148844,
+      "tx_fee_sol": 0.000105,
+      "token_amount": 6058.604628,
+      "entry_tokens": 6058.604628,
+      "entry_price_usdc": 0.00670616462,
+      "sol_price_entry": 70.47,
+      "entry_sol_equiv": 0.576557,
+      "pnl_basis": "swap_pure_usdc"
+    }
+  },
   "history": [
     {
       "action": "BUY",
@@ -929,6 +948,27 @@
       "slippage_bps": 150,
       "verified": "meta.err=None, token_remaining=0",
       "retry_attempts": []
+    },
+    {
+      "symbol": "mihao",
+      "entry_usdc": 40.63,
+      "usdc_spent": 40.63,
+      "entry_time": 1795906134.949778,
+      "buy_sig": "3d7trvhCMHsGp8UQBLKgYTrNWKNKenEWDi4dkTjodgoEvdcSxPArc6svvFw6jyxoEUADDGygehPozN8KrqzRoA5J",
+      "atr_pct": 5.13,
+      "stop_loss_pct": -5.0,
+      "strategy_version": 9,
+      "ata_rent_sol": 0.00148844,
+      "tx_fee_sol": 0.000105,
+      "token_amount": 6058.604628,
+      "entry_tokens": 6058.604628,
+      "entry_price_usdc": 0.00670616462,
+      "sol_price_entry": 70.47,
+      "entry_sol_equiv": 0.576557,
+      "pnl_basis": "swap_pure_usdc",
+      "action": "BUY",
+      "mint": "4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump",
+      "time": 1795906134.949778
     }
   ],
   "started_at": 1795093332.0777118,
