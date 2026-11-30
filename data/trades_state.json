@@ -1,24 +1,5 @@
 {
-  "positions": {
-    "2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM": {
-      "symbol": "CLAUDIA",
-      "entry_usdc": 40.8888,
-      "usdc_spent": 40.8888,
-      "entry_time": 1795989251.3739731,
-      "buy_sig": "8tLT8aTYEGKspzbBN73JuY3PaECRj2L7hFjuxrQCFizrXgcZYNZqSE7Lxgjb5ps6ZYTQK1drMX7ofE3F2paaAua",
-      "atr_pct": 7.32,
-      "stop_loss_pct": -5.0,
-      "strategy_version": 9,
-      "ata_rent_sol": 0.0,
-      "tx_fee_sol": 1.7395e-05,
-      "token_amount": 5005.116148,
-      "entry_tokens": 5005.116148,
-      "entry_price_usdc": 0.008169400827,
-      "sol_price_entry": 70.59,
-      "entry_sol_equiv": 0.579244,
-      "pnl_basis": "swap_pure_usdc"
-    }
-  },
+  "positions": {},
   "history": [
     {
       "action": "BUY",
@@ -1015,6 +996,31 @@
       "action": "BUY",
       "mint": "2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM",
       "time": 1795989251.3739731
+    },
+    {
+      "action": "SELL",
+      "symbol": "CLAUDIA",
+      "mint": "2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM",
+      "entry_usdc": 40.8888,
+      "out_usdc": 38.513748,
+      "pnl_usdc": -2.375052,
+      "pnl_pct": -5.81,
+      "sol_price_exit": 71.321,
+      "entry_sol_equiv": 0.579244,
+      "out_sol_equiv": 0.540006,
+      "ata_rent_sol": 0.0,
+      "tx_fee_sol": 0.000105,
+      "pnl_basis": "swap_pure_usdc",
+      "legacy_sol_entry": false,
+      "sig": "3MErgrTWVto1WSAbkj2CPx7d33CWYAsNBNPCqWSwVZ5u7kLPNCML15i9ouDVsPUmznqK1HffxmTjGUNFGrp63Byt",
+      "time": 1795997292.61256,
+      "token_amount": 5005.116148,
+      "token_remaining_raw": 0,
+      "slot": 475554431,
+      "block_time": 1795997288,
+      "slippage_bps": 150,
+      "verified": "meta.err=None, token_remaining=0",
+      "retry_attempts": []
     }
   ],
   "started_at": 1795093332.0777118,

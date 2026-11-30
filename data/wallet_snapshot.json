@@ -1,55 +1,24 @@
 {
-  "generated_at": 1795989260,
+  "generated_at": 1795997300,
   "wallet": "CBg7bCawmBztNwC3wEf8HoxABzFqVzJ5wSvBwHhnWG5L",
   "base_currency": "USDC",
-  "sol": 0.063877718,
-  "sol_usd": 70.84,
-  "usdc": 95.407092,
+  "sol": 0.063772718,
+  "sol_usd": 71.3,
+  "usdc": 133.92084,
   "tokens": [
     {
       "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-      "amount": 95.407092,
+      "amount": 133.92084,
       "symbol": "USDC",
       "usd_price": 1.0,
-      "usd_value": 95.407092,
+      "usd_value": 133.92084,
       "change24": 0.0,
       "rent_sol": 0.00148844
-    },
-    {
-      "mint": "2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM",
-      "amount": 5005.116148,
-      "symbol": "CLAUDIA",
-      "usd_price": 0.008174897284475515,
-      "usd_value": 40.916310406769746,
-      "change24": 20.24,
-      "rent_sol": 0.00151384
     }
   ],
-  "total_usd": 140.84849994988974,
-  "positions_meta": {
-    "2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM": {
-      "symbol": "CLAUDIA",
-      "entry_usdc": 40.8888,
-      "entry_sol": null,
-      "entry_time": 1795989251.3739731,
-      "entry_price_sol": null,
-      "entry_price_usdc": 0.008169400827,
-      "sol_usd_entry": 70.59,
-      "entry_price_usd": null,
-      "entry_usd": 40.8888,
-      "ata_rent_sol": 0.0,
-      "basis": "swap_pure_usdc"
-    }
-  },
+  "total_usd": 138.4678347934,
+  "positions_meta": {},
   "sol_history": [
-    [
-      1794780000000,
-      71.88320497390535
-    ],
-    [
-      1794783600000,
-      72.43182296458619
-    ],
     [
       1794787200000,
       72.70941478301755
@@ -1387,8 +1356,16 @@
       71.90765858492908
     ],
     [
-      1795989160000,
-      70.6921597614679
+      1795989600000,
+      70.70404665926337
+    ],
+    [
+      1795993200000,
+      70.45691043819929
+    ],
+    [
+      1795997230000,
+      71.38973856078817
     ]
   ],
   "accounting_basis": "swap_pure_usdc",
