@@ -1021,6 +1021,65 @@
       "slippage_bps": 150,
       "verified": "meta.err=None, token_remaining=0",
       "retry_attempts": []
+    },
+    {
+      "symbol": "mihao",
+      "entry_usdc": 40.1763,
+      "usdc_spent": 40.1763,
+      "entry_time": 1796147336.546017,
+      "buy_sig": "47i7EkCuHx63gWgRDh2iTcnNzaWmiEDi8WhPAqcuumQ3oS2QT8Fk4FDYYeCzg1nnTkt76vGFDVQK1cmH3mdimXXE",
+      "atr_pct": 5.79,
+      "stop_loss_pct": -5.0,
+      "strategy_version": 9,
+      "ata_rent_sol": 0.0,
+      "tx_fee_sol": 0.000105,
+      "token_amount": 7080.297814,
+      "entry_tokens": 7080.297814,
+      "entry_price_usdc": 0.005674379956,
+      "sol_price_entry": 73.31,
+      "entry_sol_equiv": 0.548033,
+      "pnl_basis": "swap_pure_usdc",
+      "action": "BUY",
+      "mint": "4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump",
+      "time": 1796147336.546017
+    },
+    {
+      "action": "SELL",
+      "symbol": "mihao",
+      "mint": "4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump",
+      "entry_usdc": 40.1763,
+      "out_usdc": 38.226685,
+      "pnl_usdc": -1.949615,
+      "pnl_pct": -4.85,
+      "sol_price_exit": 72.9243,
+      "entry_sol_equiv": 0.548033,
+      "out_sol_equiv": 0.524197,
+      "ata_rent_sol": 0.0,
+      "tx_fee_sol": 2.482e-05,
+      "pnl_basis": "swap_pure_usdc",
+      "legacy_sol_entry": false,
+      "sig": "68zgZ1AeDhBrTg3DynseKUi2AEf6joATSTarUEj1GjDMXVjbjPkxKQqxBH6pXa9NwvTor7VqCWqgAirTtHUFxtc",
+      "time": 1796148538.8627512,
+      "token_amount": 7080.297814,
+      "token_remaining_raw": 0,
+      "slot": 476261056,
+      "block_time": 1796148533,
+      "slippage_bps": 400,
+      "verified": "meta.err=None, token_remaining=0",
+      "retry_attempts": [
+        {
+          "slippage_bps": 150,
+          "sig": "3ZapQTkxYNcSrgrhEb2vbLCbqQV3t6KSS8DH8uLCFDhcx3KaEJGzsgAMqJr3xwqsUcugrrp8AuC5SPZa3cBbpQUz",
+          "err": {
+            "InstructionError": [
+              3,
+              {
+                "Custom": 6001
+              }
+            ]
+          }
+        }
+      ]
     }
   ],
   "started_at": 1795093332.0777118,
