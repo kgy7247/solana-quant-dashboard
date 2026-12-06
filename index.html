@@ -352,7 +352,8 @@
     const s = (cur ? money(Math.abs(v), d) : nf(Math.abs(v), d));
     return (v > 0 ? "+" : v < 0 ? "−" : "") + s;
   };
-  const pct = (v, d = 2) => (v === null || v === undefined || !isFinite(v)) ? "—" : (v > 0 ? "+" : "") + nf(v, d) + "%";
+  const pct = (v, d = 2) => (v === null || v === undefined || !isFinite(v)) ? "—"
+    : (v > 0 ? "+" : v < 0 ? "−" : "") + nf(Math.abs(v), d) + "%";
   const priceDp = (p) => {
     const a = Math.abs(p || 0);
     if (a >= 1000) return 2; if (a >= 10) return 2; if (a >= 1) return 3;
@@ -451,13 +452,13 @@
 
     const p = $("pnlPill");
     p.className = "pill " + (sf.pnl_pct > 0 ? "g" : sf.pnl_pct < 0 ? "r" : "flat");
-    p.textContent = "원금 " + usd(sf.principal_usd) + " 대비 " + signed(sf.pnl_usd, 2, true) + " (" + pct(sf.pnl_pct) + ")";
+    p.textContent = "원금 " + money(sf.principal_usd, 2) + " 대비 " + signed(sf.pnl_usd, 2, true) + " (" + pct(sf.pnl_pct) + ")";
 
-    $("availPill").textContent = "가용 " + usd(a.available_usdc);
+    $("availPill").textContent = "가용 " + money(a.available_usdc, 2);
     $("levPill").textContent = (a.margin_mode || "CROSSED") + " " + (a.leverage || 2) + "x";
 
-    $("floor").textContent = usd(sf.floor_usd);
-    $("floorSub").innerHTML = "여유 <b class='" + (sf.buffer_usd > 0 ? "up" : "down") + "'>" + usd(sf.buffer_usd) +
+    $("floor").textContent = money(sf.floor_usd, 2);
+    $("floorSub").innerHTML = "여유 <b class='" + (sf.buffer_usd > 0 ? "up" : "down") + "'>" + money(sf.buffer_usd, 2) +
       "</b> · 자산의 " + nf(sf.buffer_pct, 1) + "%<br><span style='color:var(--muted-2)'>원금 대비 " +
       nf(sf.to_floor_from_principal_pct, 1) + "% 하락 지점</span>";
 
@@ -465,21 +466,21 @@
     const span = top - sf.floor_usd;
     const w = span > 0 ? Math.max(0, Math.min(100, (sf.equity_usdc - sf.floor_usd) / span * 100)) : 0;
     $("gaugeFill").style.width = w.toFixed(1) + "%";
-    $("gaugeLo").textContent = usd(sf.floor_usd);
-    $("gaugeHi").textContent = "원금 " + usd(sf.principal_usd);
+    $("gaugeLo").textContent = money(sf.floor_usd, 0);
+    $("gaugeHi").textContent = "원금 " + money(sf.principal_usd, 0);
 
     $("marginPill").textContent = (a.margin_mode || "CROSSED") + " 마진";
     $("posModePill").textContent = (a.position_mode || "one-way") + " 포지션";
 
     const r = $("realized");
     r.className = "v " + cls(S.snap.realized_pnl);
-    r.innerHTML = signed(S.snap.realized_pnl, 2, true) + "<small>USDC</small>";
+    r.innerHTML = signed(S.snap.realized_pnl, 2, true) + "<small>" + (S.cur === "KRW" ? "KRW" : "USDC") + "</small>";
     $("realizedSub").textContent = "청산 " + S.snap.trades_count + "건" +
       (S.snap.win_rate !== null && S.snap.win_rate !== undefined ? " · 승률 " + nf(S.snap.win_rate, 0) + "%" : "");
 
-    $("gross").innerHTML = usd(a.gross_notional) + "<small>" +
+    $("gross").innerHTML = money(a.gross_notional, 2) + "<small>" +
       (a.gross_pct === null || a.gross_pct === undefined ? "" : " · 자산의 " + nf(a.gross_pct, 0) + "%") + "</small>";
-    $("grossSub").textContent = "상한 " + usd(a.gross_cap_usd) + " (2.0x)";
+    $("grossSub").textContent = "상한 " + money(a.gross_cap_usd, 2) + " (2.0x)";
 
     const up = S.snap.bot.uptime_sec;
     $("uptime").textContent = up === null || up === undefined ? "—"
@@ -554,7 +555,7 @@
         signed(p.upnl, 2, true) + "</span></div>" +
         "<div class='posgrid'>" +
         "<div><span>수량</span><b>" + nf(p.qty, 4) + "</b></div>" +
-        "<div><span>명목</span><b>" + usd(p.notional) + "</b></div>" +
+        "<div><span>명목</span><b>" + money(p.notional, 2) + "</b></div>" +
         "<div><span>진입가</span><b>" + px(p.entry) + "</b></div>" +
         "<div><span>현재 마크가</span><b>" + px(p.mark) + "</b></div>" +
         "<div><span>손절/트레일</span><b class='down'>" + px(p.stop) + "</b></div>" +
@@ -569,7 +570,7 @@
   function renderScan() {
     const sc = S.snap.scan || {};
     const syms = sc.symbols || [];
-    $("scanHint").textContent = (syms.length) + "종목 · 4시간 확정봉";
+    $("scanHint").textContent = "4시간 확정봉 기준";
     $("lastScanPill").textContent = "마지막 스캔 " + (sc.ts_kst ? sc.ts_kst.replace(" KST", "") : "—");
 
     const grid = syms.map((s) => {
@@ -647,7 +648,7 @@
       if ((r.skipped || []).length) bits.push("건너뜀: " + r.skipped.join(", "));
       return "<li><span class='t'>" + esc((r.ts_kst || "").replace(" KST", "").replace(/^\d{4}-/, "")) + "</span>" +
         "<span class='r'>" + esc(REASON[r.reason] || r.reason || "—") + " · " + esc(bits.join(" · ")) + "</span>" +
-        "<span class='tag'>" + (r.halted ? "HALTED " : "") + usd(r.equity) + "</span></li>";
+        "<span class='tag'>" + (r.halted ? "HALTED " : "") + money(r.equity, 2) + "</span></li>";
     }).join("");
   }
 
