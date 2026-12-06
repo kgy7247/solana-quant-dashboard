@@ -19,7 +19,7 @@
 ## 데이터 흐름
 
 ```
-공폰 binance-quant-bot  ──/bot/status (Bearer CellDC 키)──▶  work/binance_quant_bot/push_dashboard.py
+공폰 binance-quant-bot  ──/bot/status (CellDC 키 인증)──▶  work/binance_quant_bot/push_dashboard.py
                                                                       │ 정제·비밀키 스캔
                                                                       ▼
                                                     binance_status.json / binance_history.json
@@ -29,7 +29,7 @@
 ```
 
 **비밀키는 페이지·JSON 어디에도 들어가지 않습니다.** 스냅샷은 봇 응답에서 허용 필드만 골라
-새로 만들고, 쓰기 전에 PEM·Bearer·긴 hex/base64 패턴을 다시 스캔해 하나라도 걸리면 실패합니다.
+새로 만들고, 쓰기 전에 PEM·토큰·긴 hex/base64 패턴을 다시 스캔해 하나라도 걸리면 실패합니다.
 페이지는 공개 JSON만 `fetch` 하며, 조회 외의 봇 제어(pause/flatten/resume)는 하지 않습니다.
 
 ## 화면
