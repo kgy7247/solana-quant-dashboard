@@ -3,25 +3,23 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>SOLANA QUANT · Live Dashboard</title>
-<meta name="description" content="솔라나 퀀트 봇 실시간 지갑·포지션·전략 파라미터·자가진화 로그 대시보드" />
-<meta name="theme-color" content="#07070c" />
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<title>BINANCE FUTURES · S1-B 2x Live</title>
+<meta name="description" content="바이낸스 USDⓈ-M 선물 봇 S1-B 2x 실시간 대시보드 — 평가자산·안전선·포지션·7종목 스캔" />
+<meta name="theme-color" content="#0a0a0f" />
 <style>
   :root{
-    --bg:#07070c;
-    --panel:rgba(255,255,255,.033);
-    --panel-2:rgba(255,255,255,.055);
-    --line:rgba(255,255,255,.075);
-    --line-2:rgba(255,255,255,.12);
-    --txt:#eef0f6;
-    --muted:#8b90a8;
-    --muted-2:#5f6478;
-    --purple:#9945FF;
-    --green:#14F195;
-    --teal:#00D1C1;
-    --up:#14F195;
-    --down:#FF4D6D;
+    --bg:#0a0a0f;
+    --panel:rgba(255,255,255,.035);
+    --panel-2:rgba(255,255,255,.06);
+    --line:rgba(255,255,255,.08);
+    --line-2:rgba(255,255,255,.14);
+    --txt:#eceef4;
+    --muted:#8b90a4;
+    --muted-2:#5c6072;
+    --gold:#F0B90B;
+    --gold-soft:rgba(240,185,11,.14);
+    --up:#0ECB81;
+    --down:#F6465D;
     --warn:#FFB020;
     --radius:18px;
     --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
@@ -29,181 +27,163 @@
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
   body{
-    background:var(--bg);
-    color:var(--txt);
-    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",
-      "Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
-    font-size:14px;
-    line-height:1.5;
-    -webkit-font-smoothing:antialiased;
-    min-height:100vh;
-    overflow-x:hidden;
+    background:var(--bg);color:var(--txt);font-size:14px;line-height:1.5;
+    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+    -webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden;
   }
   .glow{position:fixed;inset:0;pointer-events:none;z-index:0;
     background:
-      radial-gradient(900px 500px at 12% -8%, rgba(153,69,255,.22), transparent 60%),
-      radial-gradient(800px 480px at 92% 2%, rgba(20,241,149,.13), transparent 62%),
-      radial-gradient(700px 600px at 50% 110%, rgba(0,209,193,.08), transparent 60%);
+      radial-gradient(900px 480px at 8% -10%, rgba(240,185,11,.16), transparent 62%),
+      radial-gradient(760px 460px at 96% 0%, rgba(14,203,129,.10), transparent 60%),
+      radial-gradient(700px 520px at 50% 112%, rgba(240,185,11,.05), transparent 62%);
   }
   .glow:after{content:"";position:absolute;inset:0;opacity:.35;
-    background-image:linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px),
-                     linear-gradient(90deg,rgba(255,255,255,.022) 1px,transparent 1px);
+    background-image:linear-gradient(rgba(255,255,255,.02) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(255,255,255,.02) 1px,transparent 1px);
     background-size:56px 56px;
     mask-image:radial-gradient(circle at 50% 0%,#000 0%,transparent 78%);
-    -webkit-mask-image:radial-gradient(circle at 50% 0%,#000 0%,transparent 78%);
-  }
-  .wrap{position:relative;z-index:1;max-width:1280px;margin:0 auto;padding:20px 18px 56px}
+    -webkit-mask-image:radial-gradient(circle at 50% 0%,#000 0%,transparent 78%);}
+  .wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:18px 14px 64px}
+  @media(min-width:760px){.wrap{padding:24px 22px 72px}}
 
-  /* ---------- header ---------- */
-  header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:22px}
-  .logo{
-    width:42px;height:42px;border-radius:13px;flex:0 0 auto;
-    background:linear-gradient(135deg,var(--purple),var(--green));
-    display:grid;place-items:center;font-weight:800;font-size:19px;color:#0a0a12;
-    box-shadow:0 6px 22px rgba(153,69,255,.35);
-  }
-  .brand h1{margin:0;font-size:17px;letter-spacing:.14em;font-weight:700}
-  .brand h1 em{font-style:normal;background:linear-gradient(90deg,var(--purple),var(--green));
+  /* header */
+  header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+  .logo{width:40px;height:40px;border-radius:13px;flex:0 0 auto;display:grid;place-items:center;
+    background:linear-gradient(135deg,#F0B90B,#F8D33A);color:#151004;font-weight:900;font-size:17px;
+    box-shadow:0 6px 22px rgba(240,185,11,.28)}
+  .brand h1{margin:0;font-size:16px;letter-spacing:.11em;font-weight:800}
+  .brand h1 em{font-style:normal;background:linear-gradient(90deg,#F0B90B,#0ECB81);
     -webkit-background-clip:text;background-clip:text;color:transparent}
-  .brand .sub{margin:2px 0 0;color:var(--muted);font-size:12px;font-family:var(--mono)}
+  .brand .sub{margin:3px 0 0;color:var(--muted);font-size:11.5px}
   .brand .sub a{color:var(--muted);text-decoration:none;border-bottom:1px dotted var(--muted-2)}
   .brand .sub a:hover{color:var(--txt)}
-  .head-right{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
-  .status{display:flex;align-items:center;gap:8px;padding:8px 13px;border-radius:999px;
-    background:var(--panel);border:1px solid var(--line);font-size:12px;color:var(--muted);white-space:nowrap}
-  .dot{width:8px;height:8px;border-radius:50%;background:var(--warn);box-shadow:0 0 0 0 rgba(255,176,32,.5);
-    transition:background .3s}
-  .dot.live{background:var(--green);animation:pulse 2s infinite}
-  .dot.err{background:var(--down)}
-  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(20,241,149,.45)}70%{box-shadow:0 0 0 9px rgba(20,241,149,0)}100%{box-shadow:0 0 0 0 rgba(20,241,149,0)}}
-  .icon-btn{width:36px;height:36px;border-radius:11px;border:1px solid var(--line);background:var(--panel);
+  .head-right{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+  .seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:2px;gap:2px}
+  .seg button{border:0;background:transparent;color:var(--muted);font-size:11.5px;font-weight:700;
+    padding:6px 10px;border-radius:9px;cursor:pointer;letter-spacing:.04em;font-family:inherit}
+  .seg button.on{background:var(--panel-2);color:var(--txt);box-shadow:0 1px 6px rgba(0,0,0,.3)}
+  .status{display:flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;
+    background:var(--panel);border:1px solid var(--line);font-size:11.5px;color:var(--muted);white-space:nowrap}
+  .status b{color:var(--txt);font-weight:700;letter-spacing:.06em;font-size:11px}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--muted-2);flex:0 0 auto}
+  .dot.live{background:var(--up);animation:pulse 2s infinite}
+  .dot.pause{background:var(--warn)}
+  .dot.halt{background:var(--down);animation:pulse 2s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(14,203,129,.45)}70%{box-shadow:0 0 0 9px rgba(14,203,129,0)}100%{box-shadow:0 0 0 0 rgba(14,203,129,0)}}
+  .dot.halt{animation-name:pulseRed}
+  @keyframes pulseRed{0%{box-shadow:0 0 0 0 rgba(246,70,93,.45)}70%{box-shadow:0 0 0 9px rgba(246,70,93,0)}100%{box-shadow:0 0 0 0 rgba(246,70,93,0)}}
+  .icon-btn{width:34px;height:34px;border-radius:11px;border:1px solid var(--line);background:var(--panel);
     color:var(--txt);cursor:pointer;display:grid;place-items:center;font-size:15px;transition:.18s}
-  .icon-btn:hover{background:var(--panel-2);border-color:var(--line-2)}
-  .icon-btn.spin svg{animation:spin .9s linear infinite}
+  .icon-btn:hover{background:var(--panel-2)}
+  .icon-btn.spin svg{animation:spin .8s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
 
-  /* 통화 토글 */
-  .seg{display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:12px;
-    background:rgba(255,255,255,.04);border:1px solid var(--line)}
-  .seg button{appearance:none;border:0;background:none;color:var(--muted);cursor:pointer;
-    font:inherit;font-size:11.5px;font-weight:700;letter-spacing:.06em;padding:6px 12px;border-radius:9px;
-    transition:background .18s,color .18s;white-space:nowrap}
-  .seg button:hover{color:var(--txt);background:rgba(255,255,255,.05)}
-  .seg button.on{color:#08080e;background:linear-gradient(135deg,#c4b5fd,#14F195);box-shadow:0 2px 12px rgba(153,69,255,.28)}
-
-  /* ---------- cards ---------- */
-  .card{
-    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
-    padding:18px;backdrop-filter:blur(10px);position:relative;overflow:hidden;
-  }
-  .card h2{margin:0 0 14px;font-size:12.5px;font-weight:600;letter-spacing:.1em;color:var(--muted);
-    text-transform:uppercase;display:flex;align-items:center;gap:9px}
-  .card h2 .hint{letter-spacing:0;text-transform:none;font-weight:400;color:var(--muted-2);font-size:11.5px;margin-left:auto;font-family:var(--mono)}
-  .card h2 .bar{width:3px;height:13px;border-radius:2px;background:linear-gradient(var(--purple),var(--green))}
-  .grid{display:grid;gap:14px}
-  .hero{grid-template-columns:1.35fr 1fr 1fr 1fr;margin-bottom:14px}
-  .two{grid-template-columns:1.55fr 1fr;margin-bottom:14px}
-  .two-eq{grid-template-columns:1fr 1fr;margin-bottom:14px}
-  @media(max-width:1020px){.hero{grid-template-columns:1fr 1fr}.two,.two-eq{grid-template-columns:1fr}}
-  @media(max-width:640px){
-    .hero{grid-template-columns:1fr 1fr}
-    .hero > :first-child{grid-column:1 / -1}
-    .hero > :last-child{grid-column:1 / -1}
-    .wrap{padding:14px 12px 40px}
-    .card{padding:15px}
-    .big{font-size:30px}
-    .stat .v{font-size:20px}
-    .head-right{width:100%;margin-left:0;justify-content:space-between;row-gap:8px}
-    .seg{order:1}
-    #refreshBtn{order:2}
-    .status{order:3;flex:1 0 100%;justify-content:center}
-  }
-
-  .label{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
-  .big{font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1.12;margin:8px 0 4px;font-variant-numeric:tabular-nums}
-  @media(max-width:640px){.chart-box.h240{height:200px}}
-  .big small{font-size:16px;font-weight:600;color:var(--muted);margin-left:4px}
-  .subtxt{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
-  .mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
-  .pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;
-    font-size:11.5px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
-  .pill.up{background:rgba(20,241,149,.12);color:var(--up);border:1px solid rgba(20,241,149,.25)}
-  .pill.down{background:rgba(255,77,109,.12);color:var(--down);border:1px solid rgba(255,77,109,.25)}
-  .pill.flat{background:rgba(255,255,255,.06);color:var(--muted);border:1px solid var(--line)}
-  .pill.warn{background:rgba(255,176,32,.12);color:var(--warn);border:1px solid rgba(255,176,32,.25)}
-  .stat .v{font-size:23px;font-weight:700;margin:7px 0 3px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-  .stat .v small{font-size:13px;color:var(--muted);font-weight:500;margin-left:3px}
-  .divider{height:1px;background:var(--line);margin:12px 0}
-
-  /* ---------- charts ---------- */
-  .chart-box{position:relative;width:100%}
-  .chart-box.h240{height:240px}
-  .chart-box.h200{height:200px}
-  .chart-box.h170{height:170px}
-  @media(max-width:640px){.chart-box.h240{height:200px}.chart-box.h200{height:180px}}
-
-  /* ---------- params ---------- */
-  .params{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:9px}
-  .p{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-  .p .k{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
-  .p .val{font-size:16px;font-weight:700;margin-top:3px;font-variant-numeric:tabular-nums}
-  .weights{margin-top:14px;display:grid;gap:8px}
-  .wrow{display:grid;grid-template-columns:104px 1fr 40px;gap:10px;align-items:center;font-size:12px;color:var(--muted)}
-  .wbar{height:6px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden}
-  .wbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--purple),var(--green))}
-  .wrow .num{text-align:right;font-family:var(--mono);color:var(--txt)}
-
-  /* ---------- tables ---------- */
-  .tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -18px;padding:0 18px}
-  table{width:100%;border-collapse:collapse;font-size:13px;min-width:640px}
-  thead th{text-align:right;padding:8px 10px;font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;
-    color:var(--muted);font-weight:600;border-bottom:1px solid var(--line);white-space:nowrap}
-  thead th:first-child{text-align:left}
-  thead th:nth-child(2){text-align:left}
-  tbody td{padding:11px 10px;text-align:right;border-bottom:1px solid rgba(255,255,255,.045);
+  /* cards */
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px;position:relative;overflow:hidden;backdrop-filter:blur(6px)}
+  .card+.card{margin-top:12px}
+  .grid{display:grid;gap:12px}
+  .grid.hero{grid-template-columns:1fr}
+  @media(min-width:820px){.grid.hero{grid-template-columns:1.45fr 1fr 1fr}}
+  .label{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.11em;font-weight:700}
+  .label .h{color:var(--muted-2);text-transform:none;letter-spacing:0;font-weight:500}
+  .big{font-size:32px;font-weight:800;letter-spacing:-.02em;line-height:1.15;margin:6px 0 2px;
+    font-variant-numeric:tabular-nums}
+  .big small{font-size:14px;font-weight:600;color:var(--muted);margin-left:4px;letter-spacing:0}
+  .v{font-size:21px;font-weight:750;letter-spacing:-.01em;font-variant-numeric:tabular-nums;margin:3px 0}
+  .v small{font-size:12px;color:var(--muted);font-weight:600;margin-left:3px}
+  .subtxt{color:var(--muted);font-size:11.5px;font-variant-numeric:tabular-nums}
+  .mono{font-family:var(--mono)}
+  .up{color:var(--up)} .down{color:var(--down)} .warn{color:var(--warn)}
+  .row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:11px;
+    font-weight:700;background:var(--panel-2);border:1px solid var(--line);color:var(--txt);
     font-variant-numeric:tabular-nums;white-space:nowrap}
-  tbody td:first-child{text-align:left}
-  tbody td:nth-child(2){text-align:left}
-  tbody tr:last-child td{border-bottom:none}
-  tbody tr:hover td{background:rgba(255,255,255,.022)}
-  .tk{display:flex;align-items:center;gap:9px}
-  .avatar{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:11px;font-weight:700;
-    background:linear-gradient(135deg,rgba(153,69,255,.35),rgba(20,241,149,.3));color:#fff;flex:0 0 auto}
-  .tk .nm{font-weight:600;font-size:13px;line-height:1.2}
-  .tk .mt{font-size:10.5px;color:var(--muted-2);font-family:var(--mono)}
-  .tag{display:inline-block;padding:2px 7px;border-radius:6px;font-size:10.5px;font-weight:700;letter-spacing:.04em}
-  .tag.buy{background:rgba(20,241,149,.12);color:var(--up)}
-  .tag.sell{background:rgba(255,77,109,.12);color:var(--down)}
-  .tag.core{background:rgba(0,209,193,.12);color:var(--teal)}
-  .tag.warn{background:rgba(255,176,32,.12);color:var(--warn)}
-  a.sol{color:var(--muted);text-decoration:none;font-size:11.5px;border-bottom:1px dotted var(--muted-2)}
-  a.sol:hover{color:var(--green);border-color:var(--green)}
-  .empty{padding:26px 6px;text-align:center;color:var(--muted-2);font-size:12.5px}
+  .pill.flat{background:transparent;color:var(--muted)}
+  .pill.g{background:rgba(14,203,129,.13);border-color:rgba(14,203,129,.3);color:var(--up)}
+  .pill.r{background:rgba(246,70,93,.12);border-color:rgba(246,70,93,.3);color:var(--down)}
+  .pill.y{background:rgba(240,185,11,.13);border-color:rgba(240,185,11,.32);color:var(--gold)}
+  .pill.mute{background:transparent;border-color:var(--line);color:var(--muted)}
+  .divider{height:1px;background:var(--line);margin:12px 0}
+  h2{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:13px;letter-spacing:.1em;
+    text-transform:uppercase;font-weight:800;color:var(--txt)}
+  h2 .bar{width:3px;height:13px;border-radius:2px;background:linear-gradient(180deg,var(--gold),#0ECB81)}
+  h2 .hint{margin-left:auto;font-size:10.5px;letter-spacing:0;text-transform:none;color:var(--muted-2);font-weight:600}
 
-  /* ---------- timeline ---------- */
-  .timeline{list-style:none;margin:0;padding:0 0 2px;max-height:352px;overflow-y:auto;scrollbar-width:thin}
-  .timeline::-webkit-scrollbar{width:6px}
-  .timeline::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:99px}
-  .tl{position:relative;padding:0 0 15px 22px;border-left:1px solid var(--line);margin-left:5px}
-  .tl:last-child{border-left-color:transparent;padding-bottom:2px}
-  .tl .bullet{position:absolute;left:-4.5px;top:4px;width:8px;height:8px;border-radius:50%;
-    background:var(--muted-2);box-shadow:0 0 0 3px var(--bg)}
-  .tl.trade .bullet{background:var(--purple)}
-  .tl.init .bullet{background:var(--green)}
-  .tl.tune .bullet{background:var(--warn)}
-  .tl .when{font-size:10.5px;color:var(--muted-2);font-family:var(--mono);letter-spacing:.02em}
-  .tl .head{font-size:12.5px;font-weight:600;margin:2px 0 1px}
-  .tl .note{font-size:11.5px;color:var(--muted);line-height:1.45}
+  /* sparkline */
+  .spark{width:100%;height:66px;display:block;margin:2px -2px 0}
+  .spark text{font-size:9px;fill:var(--muted-2);font-family:var(--mono)}
 
-  footer{margin-top:26px;color:var(--muted-2);font-size:11.5px;line-height:1.7;display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
-  footer .l a{color:var(--muted)}
-  .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;pointer-events:none;
-    background:rgba(20,20,30,.95);border:1px solid var(--line-2);padding:9px 16px;border-radius:11px;font-size:12.5px;
-    transition:.25s;z-index:50}
-  .toast.on{opacity:1;transform:translate(-50%,0)}
-  .skeleton{background:linear-gradient(90deg,rgba(255,255,255,.05),rgba(255,255,255,.11),rgba(255,255,255,.05));
-    background-size:200% 100%;animation:sk 1.4s infinite;border-radius:6px;color:transparent!important}
-  @keyframes sk{0%{background-position:200% 0}100%{background-position:-200% 0}}
+  /* gauge */
+  .gauge{margin:10px 0 6px}
+  .gauge-track{position:relative;height:10px;border-radius:6px;background:rgba(255,255,255,.06);overflow:hidden}
+  .gauge-fill{position:absolute;left:0;top:0;bottom:0;border-radius:6px;
+    background:linear-gradient(90deg,rgba(246,70,93,.85),rgba(240,185,11,.85) 22%,rgba(14,203,129,.9));transition:width .6s}
+  .gauge-track .floor{position:absolute;left:0;top:-3px;bottom:-3px;width:2px;background:var(--down);opacity:.9}
+  .gauge-lbl{display:flex;justify-content:space-between;margin-top:5px;font-size:10px;color:var(--muted-2);font-family:var(--mono)}
+
+  /* badges */
+  .badges{display:flex;flex-wrap:wrap;gap:6px}
+  .badge{font-size:11px;font-weight:700;padding:4px 9px;border-radius:8px;
+    background:var(--gold-soft);border:1px solid rgba(240,185,11,.24);color:#f3cf5a;white-space:nowrap}
+  .badge.dim{background:var(--panel-2);border-color:var(--line);color:var(--muted)}
+
+  /* symbol grid */
+  .symgrid{display:grid;gap:9px;grid-template-columns:1fr}
+  @media(min-width:560px){.symgrid{grid-template-columns:1fr 1fr}}
+  @media(min-width:980px){.symgrid{grid-template-columns:repeat(4,1fr)}}
+  .sym{background:rgba(255,255,255,.026);border:1px solid var(--line);border-radius:13px;padding:10px 11px}
+  .sym.pos{border-color:rgba(240,185,11,.4);background:rgba(240,185,11,.06)}
+  .symhead{display:flex;align-items:center;gap:6px}
+  .symhead b{font-size:12.5px;letter-spacing:.05em}
+  .symhead .tk{font-size:9.5px;color:var(--muted-2);font-family:var(--mono)}
+  .symhead .badge{margin-left:auto;font-size:10px;padding:2px 7px}
+  .symprice{margin:7px 0 2px;font-size:15px;font-weight:750;font-variant-numeric:tabular-nums}
+  .symprice small{font-size:10px;color:var(--muted-2);font-weight:500;margin-left:4px}
+  .bbw{margin-top:8px}
+  .bbw-bar{position:relative;height:6px;border-radius:4px;background:rgba(255,255,255,.06);overflow:hidden}
+  .bbw-bar i{position:absolute;inset:0 auto 0 0;border-radius:4px;background:linear-gradient(90deg,#4b5162,#8b90a4)}
+  .bbw-bar i.pass{background:linear-gradient(90deg,#0ECB81,#14F195)}
+  .bbw-bar u{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--gold);opacity:.95}
+  .bbw-lbl{display:flex;justify-content:space-between;margin-top:4px;font-size:9.5px;color:var(--muted-2);font-family:var(--mono)}
+  .bbw-lbl b{color:var(--muted);font-weight:600}
+  .symfoot{display:flex;justify-content:space-between;gap:6px;margin-top:6px;font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .flag{font-size:9.5px;color:var(--muted-2)}
+
+  /* tables */
+  .tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px}
+  table{width:100%;border-collapse:collapse;font-size:12px;min-width:560px}
+  th{text-align:left;font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted-2);
+    font-weight:700;padding:0 9px 8px;white-space:nowrap;border-bottom:1px solid var(--line)}
+  td{padding:9px;border-bottom:1px solid rgba(255,255,255,.045);font-variant-numeric:tabular-nums;white-space:nowrap}
+  tr:last-child td{border-bottom:0}
+  td.r,th.r{text-align:right}
+  .empty{padding:26px 8px;text-align:center;color:var(--muted)}
+  .empty b{display:block;color:var(--txt);font-size:15px;margin-bottom:4px;letter-spacing:.01em}
+  .empty span{font-size:11.5px;color:var(--muted-2)}
+
+  /* position cards (mobile) */
+  .poscard{border:1px solid var(--line);border-radius:13px;padding:12px;background:rgba(240,185,11,.05)}
+  .poscard+.poscard{margin-top:9px}
+  .posgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;margin-top:8px}
+  .posgrid div span{display:block;font-size:9.5px;color:var(--muted-2);letter-spacing:.06em;text-transform:uppercase}
+  .posgrid div b{font-size:12.5px;font-variant-numeric:tabular-nums}
+
+  /* scan log */
+  .scanlog{list-style:none;margin:0;padding:0}
+  .scanlog li{display:flex;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.045);font-size:11.5px}
+  .scanlog li:last-child{border-bottom:0}
+  .scanlog .t{font-family:var(--mono);color:var(--muted-2);font-size:10.5px;flex:0 0 auto;min-width:112px}
+  .scanlog .r{color:var(--muted)}
+  .scanlog .tag{margin-left:auto;font-size:10px;color:var(--muted-2)}
+
+  footer{margin-top:22px;display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:space-between;
+    font-size:10.5px;color:var(--muted-2);line-height:1.7}
+  footer a{color:var(--muted);text-decoration:none;border-bottom:1px dotted var(--muted-2)}
+  .banner{margin-bottom:12px;padding:10px 13px;border-radius:12px;font-size:12px;font-weight:600;
+    background:rgba(246,70,93,.1);border:1px solid rgba(246,70,93,.32);color:#ffb3bf}
+  .banner.gold{background:rgba(240,185,11,.1);border-color:rgba(240,185,11,.32);color:#f6d97a}
+  .hidden{display:none!important}
 </style>
 </head>
 <body>
@@ -211,18 +191,18 @@
 <div class="wrap">
 
   <header>
-    <div class="logo">◎</div>
+    <div class="logo">₿</div>
     <div class="brand">
-      <h1>SOLANA QUANT <em>LIVE</em></h1>
-      <p class="sub" id="walletLine"><span class="tag buy" id="baseTag" style="margin-right:6px">USDC 메인</span>bot wallet · <a id="walletLink" href="#" target="_blank" rel="noopener">—</a></p>
+      <h1>BINANCE FUTURES <em>S1-B 2x</em></h1>
+      <p class="sub">binance-quant-bot · CellDC 공폰(SM-S918N) · USDCⓈ-M 7종목 ·
+        <a href="solana.html">솔라나 퀀트 아카이브 ↗</a></p>
     </div>
     <div class="head-right">
       <div class="seg" id="curToggle" role="group" aria-label="표시 통화">
-        <button type="button" data-cur="SOL">SOL</button>
         <button type="button" data-cur="USD" class="on">USD</button>
         <button type="button" data-cur="KRW">KRW</button>
       </div>
-      <div class="status"><span class="dot" id="dot"></span><span id="statusText">연결 중…</span></div>
+      <div class="status"><span class="dot" id="dot"></span><span id="statusText">불러오는 중…</span></div>
       <button class="icon-btn" id="refreshBtn" title="지금 새로고침" aria-label="새로고침">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
           <path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/>
@@ -231,1380 +211,522 @@
     </div>
   </header>
 
+  <div id="haltBanner" class="banner hidden"></div>
+
   <!-- HERO -->
   <div class="grid hero">
     <div class="card">
-      <div class="label">총 평가액 <span style="color:var(--muted-2)" id="totalUnit">USD</span></div>
-      <div class="big" id="totalUsd">—</div>
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-        <span class="subtxt mono" id="totalSol">— USDC</span>
-        <span class="pill flat" id="pnlPill">—</span>
-        <span class="pill flat" id="srcPill">—</span>
+      <div class="label">총 평가자산 <span class="h" id="eqUnit">USDC</span></div>
+      <div class="big" id="equity">—</div>
+      <div class="row">
+        <span class="pill flat" id="pnlPill">원금 대비 —</span>
+        <span class="pill flat" id="availPill">가용 —</span>
+        <span class="pill flat" id="levPill">CROSSED 2x</span>
       </div>
       <div class="divider"></div>
-      <div class="label" style="font-size:10.5px;margin-bottom:4px">실시간 자산 추이 <span style="color:var(--muted-2);text-transform:none;letter-spacing:0">· 이 기기 관측</span></div>
-      <div class="chart-box" style="height:78px;margin:0 -4px"><canvas id="sparkChart"></canvas></div>
+      <div class="label" style="font-size:10px;margin-bottom:2px">평가자산 추이
+        <span class="h">· 봇 스냅샷 관측</span></div>
+      <svg class="spark" id="spark" viewBox="0 0 320 66" preserveAspectRatio="none" aria-label="평가자산 추이"></svg>
     </div>
 
-    <div class="card stat">
-      <div class="label">USDC 현금 (기준통화)</div>
-      <div class="v" id="solBal">—<small>USDC</small></div>
-      <div class="subtxt" id="solBalUsd">—</div>
-      <div class="divider"></div>
-      <div class="label">가스 SOL 잔액</div>
-      <div class="v" id="solChg" style="font-size:17px">—</div>
-    </div>
-
-    <div class="card stat">
-      <div class="label">토큰 평가액</div>
-      <div class="v" id="tokenUsd">—</div>
-      <div class="subtxt" id="tokenCount">—</div>
-      <div class="divider"></div>
-      <div class="label">비중 (USDC / 토큰)</div>
-      <div class="v" id="mix" style="font-size:17px">—</div>
-    </div>
-
-    <div class="card stat" title="손익 = 회수 USDC(스왑) − 투입 USDC(스왑). ATA 토큰 계정 렌트 예치금과 tx 수수료(SOL)는 손익에서 제외하고 따로 표기합니다." >
-      <div class="label">누적 손익 <span style="color:var(--muted-2);text-transform:none;letter-spacing:0">· 순수 스왑 USDC</span></div>
-      <div class="v" id="pnlSol">—</div>
-      <div class="subtxt" id="pnlSub">—</div>
-      <div class="subtxt" id="rentSub" style="font-size:10px;color:var(--muted-2);line-height:1.35">—</div>
-      <div class="divider"></div>
-      <div class="label">승률 · 포지션</div>
-      <div class="v" id="winRate" style="font-size:17px">—</div>
-    </div>
-  </div>
-
-  <!-- CHARTS -->
-  <div class="grid two">
     <div class="card">
-      <h2><span class="bar"></span>누적 손익 추이<span class="hint" id="pnlHint">실현 손익 · 마지막 점 = 미실현 포함</span></h2>
-      <div class="chart-box h240"><canvas id="pnlChart"></canvas></div>
+      <div class="label">회로차단기 안전선</div>
+      <div class="v down" id="floor">$95.00</div>
+      <div class="subtxt" id="floorSub">여유 —</div>
+      <div class="gauge">
+        <div class="gauge-track">
+          <div class="gauge-fill" id="gaugeFill" style="width:0%"></div>
+          <span class="floor"></span>
+        </div>
+        <div class="gauge-lbl"><span id="gaugeLo">$95.00</span><span id="gaugeHi">원금 $128.85</span></div>
+      </div>
+      <div class="divider"></div>
+      <div class="row">
+        <span class="pill mute" id="marginPill">—</span>
+        <span class="pill mute" id="posModePill">—</span>
+      </div>
+      <div class="subtxt" style="margin-top:6px;font-size:10.5px;color:var(--muted-2)">
+        평가자산이 $95.00 아래로 가면 보유 포지션을 전량 청산하고 자동 정지합니다.
+      </div>
     </div>
+
     <div class="card">
-      <h2><span class="bar"></span>자산 구성<span class="hint" id="allocHint">비중 기준</span></h2>
-      <div class="chart-box h240"><canvas id="allocChart"></canvas></div>
+      <div class="label">누적 실현손익</div>
+      <div class="v" id="realized">—</div>
+      <div class="subtxt" id="realizedSub">청산 거래 —</div>
+      <div class="divider"></div>
+      <div class="label">현재 총 노출</div>
+      <div class="v" id="gross" style="font-size:17px">—</div>
+      <div class="subtxt" id="grossSub">상한 —</div>
+      <div class="divider"></div>
+      <div class="label">봇 가동</div>
+      <div class="subtxt" id="uptime" style="margin-top:3px">—</div>
     </div>
   </div>
 
   <!-- STRATEGY -->
-  <div class="card" style="margin-bottom:14px">
-    <h2><span class="bar"></span>현재 전략 파라미터<span class="hint" id="cfgHint">quant_config.json</span></h2>
-    <div class="params" id="params"></div>
-    <div class="weights" id="weights"></div>
+  <div class="card" style="margin-top:12px">
+    <h2><span class="bar"></span>전략 스펙<span class="hint" id="stratHint">S1-B 2x</span></h2>
+    <div class="badges" id="badges"></div>
+    <div class="subtxt" id="stratText" style="margin-top:9px;font-size:11px;color:var(--muted-2)">—</div>
   </div>
 
   <!-- POSITIONS -->
-  <div class="card" style="margin-bottom:14px">
-    <h2><span class="bar"></span>보유 포지션<span class="hint" id="posHint">15초마다 갱신</span></h2>
-    <div class="tbl-scroll">
-      <table id="posTable">
-        <thead>
-          <tr>
-            <th>토큰</th><th>수량</th><th>현재가</th><th>평가액</th>
-            <th title="스왑에 넣은 순수 USDC ÷ 보유 수량">진입가 (USDC)</th>
-            <th title="코인 가격만의 변동률 (USDC 기준). SOL·달러 시세 변동은 제외">코인 수익률 (USDC)</th>
-            <th title="보유 포지션의 평가 손익(USDC). 진입 원가 대비 현재 평가액 차이">평가 손익 (USDC)</th>
-            <th>점수</th><th>링크</th>
-          </tr>
-        </thead>
-        <tbody id="posBody"><tr><td colspan="9" class="empty">불러오는 중…</td></tr></tbody>
-      </table>
-    </div>
-    <div class="subtxt" id="posNote" style="margin-top:8px;font-size:11px;color:var(--muted-2)">—</div>
+  <div class="card" style="margin-top:12px">
+    <h2><span class="bar"></span>보유 포지션<span class="hint" id="posHint">30초마다 손절·트레일 감시</span></h2>
+    <div id="posBody"><div class="empty">불러오는 중…</div></div>
   </div>
 
-  <!-- BAR + TIMELINE -->
-  <div class="grid two-eq">
-    <div class="card">
-      <h2><span class="bar"></span>거래별 실현 손익<span class="hint" id="barHint">청산 기준 (%)</span></h2>
-      <div class="chart-box h200"><canvas id="barChart"></canvas></div>
+  <!-- SCAN -->
+  <div class="card" style="margin-top:12px">
+    <h2><span class="bar"></span>7종목 스캔<span class="hint" id="scanHint">—</span></h2>
+    <div class="row" style="margin-bottom:11px">
+      <span class="pill mute" id="lastScanPill">마지막 스캔 —</span>
+      <span class="pill y" id="nextScanPill">다음 스캔 —</span>
     </div>
-    <div class="card">
-      <h2><span class="bar"></span>자가진화 로그<span class="hint" id="evoHint">evolution.txt</span></h2>
-      <ol class="timeline" id="timeline"><li class="tl"><div class="bullet"></div><div class="note">불러오는 중…</div></li></ol>
+    <div class="symgrid" id="symGrid"></div>
+    <div class="subtxt" style="margin-top:10px;font-size:10.5px;color:var(--muted-2);line-height:1.6">
+      진입 조건: 4시간 확정봉 종가가 40봉 고가를 위로 돌파(롱) 또는 저가를 아래로 돌파(숏) <b>그리고</b>
+      직전 봉 볼린저밴드 폭이 최근 120봉 하위 20% 이하(압축)일 때만. 노란 선이 20% 기준선입니다.
     </div>
   </div>
 
-  <!-- HISTORY -->
-  <div class="card">
-    <h2><span class="bar"></span>매매 히스토리<span class="hint" id="histHint">trades_state.json</span></h2>
-    <div class="tbl-scroll">
-      <table id="histTable">
-        <thead>
-          <tr>
-            <th>시각</th><th>토큰</th><th>구분</th>
-            <th title="매수 스왑에 실제로 넣은 USDC (ATA 렌트 예치금·tx 수수료 제외)">투입 USDC<br><span style="font-weight:500;color:var(--muted-2);text-transform:none;letter-spacing:0">(스왑)</span></th>
-            <th title="매도 스왑에서 받은 USDC (quote gross · tx 수수료 제외)">회수 USDC<br><span style="font-weight:500;color:var(--muted-2);text-transform:none;letter-spacing:0">(스왑)</span></th>
-            <th title="회수 USDC(스왑) − 투입 USDC(스왑). ATA 렌트·수수료 제외 · 표시는 USDC 기준">손익 (USDC)</th>
-            <th>손익 %<br><span style="font-weight:500;color:var(--muted-2);text-transform:none;letter-spacing:0">(스왑 기준)</span></th>
-            <th>트랜잭션</th>
-          </tr>
-        </thead>
-        <tbody id="histBody"><tr><td colspan="8" class="empty">불러오는 중…</td></tr></tbody>
-      </table>
-    </div>
-    <div class="subtxt" id="histNote" style="margin-top:8px;font-size:11px;color:var(--muted);line-height:1.5">—</div>
+  <!-- TRADES -->
+  <div class="card" style="margin-top:12px">
+    <h2><span class="bar"></span>체결 · 손익 내역<span class="hint" id="tradeHint">최근 20건</span></h2>
+    <div id="tradeBody"><div class="empty">불러오는 중…</div></div>
+  </div>
+
+  <!-- SCAN LOG -->
+  <div class="card" style="margin-top:12px">
+    <h2><span class="bar"></span>스캔 로그<span class="hint">최근 12회</span></h2>
+    <ul class="scanlog" id="scanLog"><li><span class="r">불러오는 중…</span></li></ul>
   </div>
 
   <footer>
     <div class="l">
-      데이터 · Solana Mainnet RPC / DexScreener / Jupiter · 15초 자동 갱신 ·
-      <span id="footUpdated">—</span>
-      <span id="diagLine" style="color:var(--muted-2)"></span>
+      데이터 · <span class="mono">hub.celldc.top/apps/binance-quant-bot/bot/status</span> (읽기전용 스냅샷) ·
+      갱신 <span id="footUpdated">—</span><br>
+      환율 <span id="footFx">—</span> · 이 페이지에는 API 키·개인키가 포함되지 않습니다.
     </div>
-    <div>투자 권유가 아닙니다 · 봇 공개 주소 기준 조회</div>
+    <div>투자 권유가 아닙니다 · 실제 주문은 공폰의 봇만 수행</div>
   </footer>
 </div>
-<div class="toast" id="toast"></div>
 
 <script>
-(() => {
+(function () {
   "use strict";
 
-  /* ===================== 설정 ===================== */
-  const WALLET = "CBg7bCawmBztNwC3wEf8HoxABzFqVzJ5wSvBwHhnWG5L";
-  const SOL_MINT = "So11111111111111111111111111111111111111112";
-  // 2026-11-26 메인 기준통화: USDC (가스용 SOL만 소량 보유)
-  const USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
-  const RPCS = [
-    "https://solana-rpc.publicnode.com",
-    "https://api.mainnet-beta.solana.com",
-    "https://solana.drpc.org"
-  ];
-  const TOKEN_PROGRAMS = [
-    "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",   // SPL Token
-    "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"    // Token-2022
-  ];
-  const LIVE_MS = 15000;
-  const STATIC_MS = 30000;
-  const KST = { timeZone: "Asia/Seoul" };
-
-  /* ===================== 상태 ===================== */
-  const S = {
-    cfg: null,
-    state: null,
-    evolution: [],
-    snapshot: null,
-    sol: 0,
-    usdc: 0,
-    solHistory: [],
-    tokens: [],
-    prices: {},
-    solUsd: null,
-    lastLive: null,
-    lastStatic: null,
-    lastTokens: null,
-    lastTokenTry: null,
-    lastPrices: null,
-    failStreak: 0,
-    backoffUntil: 0,
-    mode: "none",
-    currency: "USD",
-    krw: null,
-    krwSource: "",
-    liveOk: false,
-    staticOk: false
-  };
-  let charts = {};
-  let countdown = LIVE_MS / 1000;
-  let busy = false;
-
   const $ = (id) => document.getElementById(id);
-  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const S = { snap: null, hist: null, cur: localStorage.getItem("bq.cur") || "USD", krw: 1400 };
 
-  /* ===================== 포맷터 ===================== */
-  const fn = (v, d = 2) =>
-    (v == null || !isFinite(v)) ? "—" :
-      Number(v).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const WHY = {
+    no_breakout: "돌파 없음",
+    long_blocked_squeeze: "상방 돌파·압축 미달",
+    short_blocked_squeeze: "하방 돌파·압축 미달",
+    long: "LONG 신호",
+    short: "SHORT 신호",
+    warmup: "데이터 부족",
+    unknown: "—"
+  };
+  const REASON = {
+    startup: "봇 시작", manual_refresh: "수동 갱신", bar_close: "4시간봉 마감",
+    reconcile: "정합성 점검"
+  };
+  const CLOSE_REASON = {
+    trail_stop: "트레일 손절", stop_loss: "손절", take_profit: "익절",
+    exchange_closed: "거래소 청산", circuit_breaker: "회로차단기",
+    manual_flatten: "수동 청산", reverse: "반대신호"
+  };
 
-  function money(v, d = 2) {
-    if (v == null || !isFinite(v)) return "—";
-    const abs = Math.abs(v);
-    if (abs >= 1000) return "$" + fn(v, 0);
-    if (abs >= 1) return "$" + fn(v, d);
-    if (abs === 0) return "$0.00";
-    return "$" + fn(v, 4);
-  }
-  function sol(v, d = 3) {
-    if (v == null || !isFinite(v)) return "—";
-    return fn(v, Math.abs(v) >= 100 ? 2 : d);
-  }
-  function signed(v, d = 2) {
-    if (v == null || !isFinite(v)) return "—";
-    return (v > 0 ? "+" : "") + fn(v, d);
-  }
-  function pct(v, d = 2) {
-    if (v == null || !isFinite(v)) return "—";
-    return (v > 0 ? "+" : "") + fn(v, d) + "%";
-  }
-  function amt(v) {
-    if (v == null || !isFinite(v)) return "—";
-    const a = Math.abs(v);
-    if (a >= 1e9) return fn(v / 1e9, 2) + "B";
-    if (a >= 1e6) return fn(v / 1e6, 2) + "M";
-    if (a >= 1e3) return fn(v / 1e3, 2) + "K";
-    if (a >= 1) return fn(v, 2);
-    if (a === 0) return "0";
-    return fn(v, 6);
-  }
-  const shortMint = (m) => m ? m.slice(0, 4) + "…" + m.slice(-4) : "?";
+  /* ---------- formatting ---------- */
+  const nf = (v, d) => (v === null || v === undefined || !isFinite(v))
+    ? "—" : Number(v).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const usd = (v, d = 2) => (v === null || v === undefined || !isFinite(v)) ? "—"
+    : (v < 0 ? "−$" + nf(-v, d) : "$" + nf(v, d));
+  const krw = (v) => (v === null || v === undefined || !isFinite(v)) ? "—"
+    : (v < 0 ? "−₩" + Math.round(-v * S.krw).toLocaleString("ko-KR") : "₩" + Math.round(v * S.krw).toLocaleString("ko-KR"));
+  const money = (v, d = 2) => S.cur === "KRW" ? krw(v) : usd(v, d);
+  const signed = (v, d = 2, cur = false) => {
+    if (v === null || v === undefined || !isFinite(v)) return "—";
+    const s = (cur ? money(Math.abs(v), d) : nf(Math.abs(v), d));
+    return (v > 0 ? "+" : v < 0 ? "−" : "") + s;
+  };
+  const pct = (v, d = 2) => (v === null || v === undefined || !isFinite(v)) ? "—" : (v > 0 ? "+" : "") + nf(v, d) + "%";
+  const priceDp = (p) => {
+    const a = Math.abs(p || 0);
+    if (a >= 1000) return 2; if (a >= 10) return 2; if (a >= 1) return 3;
+    if (a >= 0.1) return 4; if (a >= 0.01) return 5; return 6;
+  };
+  const px = (p) => (p === null || p === undefined || !isFinite(p)) ? "—" : "$" + nf(p, priceDp(p));
+  const cls = (v) => v > 0 ? "up" : v < 0 ? "down" : "";
+  const short = (sym) => sym ? sym.replace(/USDC$/, "") : "—";
+  const esc = (s) => String(s === null || s === undefined ? "" : s)
+    .replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-  function priceStr(usd) {
-    if (usd == null || !isFinite(usd)) return "시세 없음";
-    const c = S.currency;
-    if (c === "USD") return "$" + (usd >= 1 ? fn(usd, 2) : usd >= 0.01 ? fn(usd, 4) : fn(usd, 6));
-    if (c === "KRW") {
-      const v = usd * (S.krw || 0);
-      return "₩" + (v >= 100 ? fn(v, 0) : v >= 1 ? fn(v, 1) : fn(v, 2));
-    }
-    if (!S.solUsd) return "—";
-    const s = usd / S.solUsd;
-    return fn(s, s >= 0.01 ? 4 : 8) + " SOL";
-  }
-
-  /* ---------- 통화 표시 (내부 계산은 SOL·USD 유지, 표시 시점에 변환) ---------- */
-  function valueIn(v, base) {
-    if (v == null || !isFinite(v)) return null;
-    const c = S.currency;
-    if (c === base) return v;
-    if (base === "SOL") {
-      if (!S.solUsd) return null;
-      if (c === "USD") return v * S.solUsd;
-      if (c === "KRW") return S.krw ? v * S.solUsd * S.krw : null;
-    } else if (base === "USD") {
-      if (c === "SOL") return S.solUsd ? v / S.solUsd : null;
-      if (c === "KRW") return S.krw ? v * S.krw : null;
-    }
-    return null;
-  }
-  function numStr(val, opts = {}) {
-    if (val == null || !isFinite(val)) return "—";
-    const c = S.currency;
-    const a = Math.abs(val);
-    if (c === "SOL") return (opts.signed && val > 0 ? "+" : "") + fn(val, a >= 100 ? 2 : 4) + (opts.bare ? "" : " SOL");
-    if (c === "USD") {
-      const d = a >= 1000 ? 0 : 2;
-      return (opts.signed && val > 0 ? "+" : "") + (val < 0 ? "-$" : "$") + fn(a, d);
-    }
-    return (opts.signed && val > 0 ? "+" : "") + (val < 0 ? "-₩" : "₩") + fn(a, 0);
-  }
-  function curStr(v, base, opts = {}) {
-    if (v == null || !isFinite(v)) return "—";
-    const val = valueIn(v, base);
-    if (val == null) {
-      // 시세·환율이 없으면 원래 단위로 표시
-      if (base === "USD") return money(v, 2);
-      return (opts.signed && v > 0 ? "+" : "") + fn(v, Math.abs(v) >= 100 ? 2 : 4) + (opts.bare ? "" : " SOL");
-    }
-    return numStr(val, opts);
-  }
-  function unitFactor(base) {
-    const c = S.currency;
-    if (c === base) return 1;
-    if (base === "SOL") {
-      if (!S.solUsd) return 1;
-      return c === "USD" ? S.solUsd : (S.krw ? S.solUsd * S.krw : 1);
-    }
-    if (base === "USD") return c === "SOL" ? (S.solUsd ? 1 / S.solUsd : 1) : (S.krw || 1);
-    return 1;
-  }
-  function axisFmt(v) {
-    const c = S.currency;
-    const sign = v > 0 ? "+" : "";
-    if (c === "SOL") return sign + Number(v).toFixed(3);
-    if (c === "USD") return sign + (v < 0 ? "-$" : "$") + Math.abs(v).toFixed(2);
-    return sign + (v < 0 ? "-₩" : "₩") + Math.round(Math.abs(v)).toLocaleString("en-US");
-  }
-  const esc = (s) => String(s == null ? "" : s)
-    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-  const cls = (v) => v == null || !isFinite(v) ? "flat" : v > 0.000001 ? "up" : v < -0.000001 ? "down" : "flat";
-
-  function hhmm(ts) {
-    if (!ts) return "—";
-    return new Date(ts * 1000).toLocaleTimeString("ko-KR", { ...KST, hour12: false, hour: "2-digit", minute: "2-digit" });
-  }
-  function fullTime(ts) {
-    if (!ts) return "—";
-    return new Date(ts * 1000).toLocaleString("ko-KR", { ...KST, hour12: false, month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
-  }
-  function isoShort(ms) {
-    if (!ms) return "—";
-    return new Date(ms).toLocaleString("ko-KR", { ...KST, hour12: false, month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" });
-  }
-
-  /* ===================== 네트워크 ===================== */
-  async function fetchJson(url, opt = {}) {
-    const ctrl = new AbortController();
-    const to = setTimeout(() => ctrl.abort(), opt.timeout || 12000);
-    try {
-      const r = await fetch(url, { signal: ctrl.signal });
-      if (!r.ok) throw new Error("HTTP " + r.status);
-      return await r.json();
-    } finally { clearTimeout(to); }
-  }
-
-  const hostOf = (u) => { try { return new URL(u).host.replace(/^www\./, ""); } catch (e) { return u; } };
-  let rpcBase = null;          // 마지막으로 성공한 엔드포인트를 기억해 먼저 시도
-  let rpcDiag = "";
-
-  async function rpcOnce(base, method, params) {
-    const ctrl = new AbortController();
-    const to = setTimeout(() => ctrl.abort(), 8000);
-    try {
-      const r = await fetch(base, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ jsonrpc: "2.0", id: Math.floor(Math.random() * 1e7), method, params }),
-        signal: ctrl.signal
-      });
-      if (!r.ok) throw new Error("HTTP " + r.status);
-      const j = await r.json();
-      if (j.error) throw new Error(j.error.message || "RPC error");
-      return j.result;
-    } finally { clearTimeout(to); }
-  }
-
-  async function rpc(method, params) {
-    const order = rpcBase ? [rpcBase].concat(RPCS.filter((b) => b !== rpcBase)) : RPCS.slice();
-    const errs = [];
-    for (const base of order) {
-      try {
-        const out = await rpcOnce(base, method, params);
-        rpcBase = base;
-        rpcDiag = hostOf(base);
-        return out;
-      } catch (e) {
-        errs.push(hostOf(base) + ":" + (e.name === "AbortError" ? "timeout" : (e.message || "fail")));
-      }
-    }
-    rpcDiag = errs.join(" / ");
-    throw new Error(rpcDiag);
-  }
-
-  async function fetchWallet(needTokens) {
-    const errs = [];
-    let solLamports = null;
-
-    try {
-      const bal = await rpc("getBalance", [WALLET]);
-      solLamports = bal && typeof bal.value === "number" ? bal.value : null;
-    } catch (e) { errs.push("balance(" + e.message + ")"); }
-
-    const tokens = [];
-    let tokenOk = false;
-    if (needTokens) {
-      for (const programId of TOKEN_PROGRAMS) {
-        try {
-          const res = await rpc("getTokenAccountsByOwner", [WALLET, { programId }, { encoding: "jsonParsed" }]);
-          tokenOk = true;
-          for (const acc of (res.value || [])) {
-            const info = acc?.account?.data?.parsed?.info;
-            if (!info || !info.tokenAmount) continue;
-            const amount = Number(info.tokenAmount.uiAmount || 0);
-            if (!(amount > 0)) continue;
-            tokens.push({
-              mint: info.mint,
-              amount,
-              decimals: info.tokenAmount.decimals,
-              account: acc.pubkey,
-              program: programId
-            });
-          }
-        } catch (e) { errs.push("tokens(" + e.message + ")"); }
-      }
-    }
-
-    if (solLamports === null && !tokenOk) throw new Error(errs.join(" / ") || "RPC 응답 없음");
-    return { sol: solLamports === null ? null : solLamports / 1e9, tokens, tokenOk, errs };
-  }
-
-  async function fetchPrices(mints) {
-    const uniq = [...new Set([SOL_MINT, ...mints])];
-    const out = {};
-
-    // 1) DexScreener (배치, 유동성 최대 페어 채택)
-    for (let i = 0; i < uniq.length; i += 25) {
-      const chunk = uniq.slice(i, i + 25);
-      try {
-        const res = await fetchJson("https://api.dexscreener.com/latest/dex/tokens/" + chunk.join(","));
-        for (const p of (res.pairs || [])) {
-          const addr = p?.baseToken?.address;
-          if (!addr || !chunk.includes(addr)) continue;
-          const usd = parseFloat(p.priceUsd);
-          if (!isFinite(usd) || usd <= 0) continue;
-          const liq = Number(p?.liquidity?.usd || 0);
-          const prev = out[addr];
-          if (!prev || liq > (prev.liq || 0)) {
-            out[addr] = {
-              usd, liq,
-              symbol: p?.baseToken?.symbol || null,
-              name: p?.baseToken?.name || null,
-              change24: p?.priceChange?.h24 != null ? Number(p.priceChange.h24) : null,
-              dex: p?.dexId || null,
-              source: "dexscreener"
-            };
-          }
-        }
-      } catch (e) { console.warn("dexscreener 실패", e.message); }
-    }
-
-    // 2) Jupiter lite (누락분 보완 + 교차검증)
-    //    배치 응답은 상위 페어로 잘리므로, 얇고 가격이 어긋난 풀이 '유동성 최대'로 잡힐 수 있다.
-    //    Jupiter 가격과 25% 넘게 벌어지면 Jupiter 값을 채택한다.
-    const jupMints = uniq.filter((m) => m !== SOL_MINT);
-    const jup = {};
-    if (jupMints.length) {
-      try {
-        const j = await fetchJson("https://lite-api.jup.ag/price/v3?ids=" + jupMints.join(","));
-        for (const m of jupMints) {
-          const d = j?.[m];
-          if (d && isFinite(d.usdPrice) && d.usdPrice > 0) jup[m] = d;
-        }
-      } catch (e) { console.warn("jupiter 실패", e.message); }
-    }
-    for (const m of uniq) {
-      const d = jup[m];
-      if (!d) continue;
-      const jp = Number(d.usdPrice);
-      const prev = out[m];
-      if (!prev) {
-        out[m] = {
-          usd: jp, liq: Number(d.liquidity || 0),
-          symbol: null, name: null,
-          change24: d.priceChange24h != null ? Number(d.priceChange24h) : null,
-          dex: "jupiter", source: "jupiter"
-        };
-      } else if (prev.usd > 0 && Math.abs(prev.usd - jp) / prev.usd > 0.25) {
-        console.warn("시세 불일치 " + m.slice(0, 8), prev.usd, "→ jupiter", jp);
-        prev.dexUsd = prev.usd;
-        prev.usd = jp;
-        prev.source = "jupiter";
-      }
-    }
-    return out;
-  }
-
-  /* ===================== 정적 데이터 ===================== */
-  async function loadStatic() {
-    const bust = "?v=" + Date.now();
-    const [st, cfg, evo, snap] = await Promise.allSettled([
-      fetchJson("./data/trades_state.json" + bust),
-      fetchJson("./data/quant_config.json" + bust),
-      fetch("./data/evolution.txt" + bust, { cache: "no-store" }).then((r) => r.ok ? r.text() : Promise.reject(new Error("HTTP " + r.status))),
-      fetchJson("./data/wallet_snapshot.json" + bust)
+  /* ---------- fetch ---------- */
+  async function loadAll() {
+    const bust = "?t=" + Date.now();
+    const [sRes, hRes] = await Promise.allSettled([
+      fetch("binance_status.json" + bust, { cache: "no-store" }),
+      fetch("binance_history.json" + bust, { cache: "no-store" })
     ]);
-    if (snap.status === "fulfilled" && snap.value && snap.value.wallet) S.snapshot = snap.value;
-    if (S.snapshot) {
-      S.usdc = Number(S.snapshot.usdc || 0);
-      S.solHistory = (S.snapshot.sol_history || []).slice();
+    let snap = null;
+    if (sRes.status === "fulfilled" && sRes.value.ok) {
+      try { snap = await sRes.value.json(); } catch (e) { snap = null; }
     }
-    if (st.status === "fulfilled") { S.state = st.value; }
-    if (cfg.status === "fulfilled") { S.cfg = cfg.value; }
-    if (evo.status === "fulfilled") { S.evolution = parseEvolution(evo.value); }
-    S.staticOk = st.status === "fulfilled" || cfg.status === "fulfilled";
-
-    applySnapshot();
-    renderAll();
-    $("histHint").textContent = S.state ? `trades_state.json · ${(S.state.history || []).length}건` : "데이터 없음";
-    $("evoHint").textContent = S.evolution.length ? `evolution.txt · ${S.evolution.length}건` : "로그 없음";
-    $("cfgHint").textContent = S.cfg ? `quant_config v${S.cfg.version ?? "?"}` : "설정 없음";
+    if (hRes.status === "fulfilled" && hRes.value.ok) {
+      try { S.hist = await hRes.value.json(); } catch (e) { /* 이전 값 유지 */ }
+    }
+    if (!snap) throw new Error("status snapshot unavailable");
+    S.snap = snap;
+    const fx = snap.fx || {};
+    if (fx.usd_krw) S.krw = fx.usd_krw;
+    render();
   }
 
-  function parseEvolution(text) {
-    return String(text || "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean).map((line) => {
-      const parts = line.split("|").map((s) => s.trim());
-      let ts = null, rest = parts;
-      const m = parts[0] && parts[0].match(/^(\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::\d{2})?(?:Z|[+-]\d{2}:?\d{2})?)/);
-      if (m) {
-        const raw = m[1].replace(" ", "T");
-        const parsed = Date.parse(raw.endsWith("Z") || /[+-]\d{2}:?\d{2}$/.test(raw) ? raw : raw + "Z");
-        ts = isFinite(parsed) ? parsed : null;
-        rest = parts.slice(1);
-      }
-      const ver = rest[0] || "";
-      const kind = (rest[1] || "").toLowerCase();
-      const head = rest[2] || "";
-      const note = rest.slice(3).join(" · ");
-      return { ts, ver, kind, head, note, raw: line };
-    }).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+  function ageMin() {
+    if (!S.snap || !S.snap.generated_at_ms) return null;
+    return (Date.now() - S.snap.generated_at_ms) / 60000;
   }
 
-  /* ===================== 계산 ===================== */
-  // SOL 시세(일별/시간별) 시계열에서 해당 시각의 SOL/USD를 찾는다.
-  // 2026-11-26 이전 SOL 기준으로 기록된 거래 원장을 달러로 환산할 때 쓴다.
-  function solUsdAt(ts) {
-    const h = S.solHistory || [];
-    if (!h.length || !ts) return S.solUsd || null;
-    const ms = ts * 1000;
-    let best = null, bestGap = null;
-    for (const [t, p] of h) {
-      const gap = Math.abs(t - ms);
-      if (bestGap == null || gap < bestGap) { best = p; bestGap = gap; }
-    }
-    return best || S.solUsd || null;
-  }
+  /* ---------- header ---------- */
+  function renderHeader() {
+    const b = S.snap.bot;
+    const dot = $("dot"), st = $("statusText");
+    dot.className = "dot";
+    if (b.state === "HALTED") { dot.classList.add("halt"); st.innerHTML = "<b>HALTED</b> · 회로차단기 정지"; }
+    else if (b.state === "PAUSED") { dot.classList.add("pause"); st.innerHTML = "<b>PAUSED</b> · 일시정지"; }
+    else { dot.classList.add("live"); st.innerHTML = "<b>RUNNING</b> · 정상 가동"; }
 
-  function closedTrades() {
-    const hist = (S.state?.history || []).slice().sort((a, b) => a.time - b.time);
-    const out = [];
-    const coreBuys = {};
-    for (const h of hist) {
-      if (h.action === "CORE_BUY") {
-        (coreBuys[h.mint] = coreBuys[h.mint] || []).push(h);
-      } else if (h.action === "CORE_EXIT") {
-        const b = (coreBuys[h.mint] || []).shift();
-        if (b && b.sol && h.out_sol != null) {
-          const sx = solUsdAt(h.time) || 1;
-          out.push({
-            time: h.time, symbol: h.symbol || "CORE", mint: h.mint,
-            inUsd: b.sol * sx, outUsd: h.out_sol * sx,
-            pnlUsd: (h.out_sol - b.sol) * sx,
-            pnlPct: (h.out_sol / b.sol - 1) * 100,
-            basis: "SOL→USD 환산",
-            sig: h.sig, kind: "CORE"
-          });
-        }
-      } else if (h.action === "SELL") {
-        // USDC 기준 기록(2026-11-26 이후)은 그대로, SOL 시절 기록은 그 시점 SOL 시세로 달러 환산
-        const legacy = h.pnl_usdc == null;
-        const sx = legacy ? (solUsdAt(h.time) || 1) : 1;
-        const inUsd = h.entry_usdc != null ? h.entry_usdc : (h.entry_sol != null ? h.entry_sol * sx : null);
-        const outUsd = h.out_usdc != null ? h.out_usdc : (h.out_sol != null ? h.out_sol * sx : null);
-        const pnlUsd = h.pnl_usdc != null ? h.pnl_usdc
-          : (h.pnl_sol != null ? h.pnl_sol * sx : (outUsd != null && inUsd != null ? outUsd - inUsd : null));
-        out.push({
-          time: h.time, symbol: h.symbol || "?", mint: h.mint,
-          inUsd, outUsd, pnlUsd, pnlPct: h.pnl_pct ?? null,
-          basis: legacy ? "SOL→USD 환산" : "USDC",
-          sig: h.sig, kind: "SELL"
-        });
-      }
-    }
-    return out.sort((a, b) => a.time - b.time);
-  }
-
-  function metrics() {
-    const closed = closedTrades();
-    const realizedUsd = closed.reduce((s, t) => s + (t.pnlUsd || 0), 0);
-
-    const positions = S.state?.positions || {};
-    const meta = S.snapshot?.positions_meta || {};
-    const solUsd = S.prices[SOL_MINT]?.usd ?? null;
-    let tokenUsd = 0, unrealUsd = 0, pricedTokens = 0;
-    for (const t of S.tokens) {
-      const p = S.prices[t.mint];
-      if (!p || !isFinite(p.usd)) continue;
-      if (t.mint === USDC_MINT) continue;   // 현금은 따로 계상
-      const usd = t.amount * p.usd;
-      tokenUsd += usd;
-      pricedTokens++;
-      const pos = positions[t.mint];
-      // 미실현도 실현과 같은 '순수 스왑 USDC(entry_usdc)' 기준
-      if (pos) {
-        const e = entryUsdcOf(pos, meta[t.mint]);
-        if (e) unrealUsd += usd - e;
-      }
-    }
-    const usdcBal = S.usdc;
-    const solBalUsd = solUsd != null ? S.sol * solUsd : null;
-    const totalUsd = (usdcBal || 0) + (solBalUsd || 0) + tokenUsd;
-    const totalPnlUsd = realizedUsd + unrealUsd;
-    const estStartUsd = totalUsd != null ? totalUsd - totalPnlUsd : null;
-
-    const wins = closed.filter((t) => (t.pnlPct || 0) > 0).length;
-    const winRate = closed.length ? (wins / closed.length) * 100 : null;
-
-    // ATA 렌트 예치금·tx 수수료(SOL): 손익과 섞지 않고 따로 보고
-    let rentLockedSol = 0, rentReclaimedSol = 0, txFeeSol = 0;
-    for (const r of holdings()) {
-      if (r && isFinite(r.ataRentSol)) rentLockedSol += Number(r.ataRentSol);
-    }
-    for (const h of (S.state?.history || [])) {
-      if (!h) continue;
-      if (h.action === "SELL" && isFinite(h.ata_rent_sol)) rentReclaimedSol += Number(h.ata_rent_sol);
-      if (isFinite(h.tx_fee_sol)) txFeeSol += Number(h.tx_fee_sol);
+    const mins = ageMin();
+    if (mins !== null && mins > 20) {
+      dot.className = "dot pause";
+      st.innerHTML = "<b>스냅샷</b> · " + Math.round(mins) + "분 전 관측";
     }
 
-    return {
-      closed, realizedUsd, unrealUsd, totalPnlUsd,
-      solUsd, solBalUsd, usdcBal, tokenUsd, totalUsd,
-      estStartUsd, winRate, wins, pricedTokens,
-      rentLockedSol, rentReclaimedSol, txFeeSol,
-      openCount: Object.keys(positions).length
-    };
-  }
-
-  // 포지션 진입 원가(USDC). SOL 시절 기록은 진입 시점 달러가로 환산한다.
-  function entryUsdcOf(pos, pm) {
-    if (!pos) return null;
-    if (pos.entry_usdc) return Number(pos.entry_usdc);
-    if (pm && pm.entry_usdc) return Number(pm.entry_usdc);
-    const tokens = pos.entry_tokens || pos.token_amount;
-    if (pos.entry_price_usd && tokens) return pos.entry_price_usd * tokens;
-    if (pos.entry_sol && pos.sol_price_entry) return pos.entry_sol * pos.sol_price_entry;
-    if (pm && pm.entry_sol && pm.sol_usd_entry) return pm.entry_sol * pm.sol_usd_entry;
-    return null;
-  }
-
-  function holdings() {
-    const positions = S.state?.positions || {};
-    const meta = S.snapshot?.positions_meta || {};
-    const rows = [];
-    const seen = new Set();
-    for (const t of S.tokens) {
-      if (t.mint === USDC_MINT) continue;   // USDC는 현금 카드에서 다룬다
-      seen.add(t.mint);
-      const pos = positions[t.mint] || null;
-      const pm = meta[t.mint] || null;
-      const p = S.prices[t.mint] || null;
-      const usd = p ? t.amount * p.usd : null;
-      const entryTokens = pos ? (pos.entry_tokens || pos.token_amount || t.amount) : null;
-      const entryUsdc = pos ? entryUsdcOf(pos, pm) : null;                 // 순수 스왑 USDC 기준 원가
-      const entryPriceUsdc = entryUsdc && entryTokens ? entryUsdc / entryTokens : null;
-      rows.push({
-        mint: t.mint,
-        symbol: pos?.symbol || p?.symbol || shortMint(t.mint),
-        name: p?.name || null,
-        amount: t.amount,
-        usd,
-        priceUsd: p ? p.usd : null,
-        change24: p?.change24 ?? null,
-        entryPriceUsdc,
-        // 코인 수익률 (USDC 기준) — 기준통화가 USDC이므로 이것이 실제 수익률이다
-        pnlPct: (entryUsdc && usd != null) ? (usd / entryUsdc - 1) * 100 : null,
-        // 평가 손익 (USDC 절대금액)
-        valueUsd: (entryUsdc != null && usd != null) ? usd - entryUsdc : null,
-        entryUsdc,
-        ataRentSol: pos ? (pos.ata_rent_sol ?? pm?.ata_rent_sol ?? null) : null,
-        score: pos?.quant_score ?? null,
-        reasons: pos?.reasons || null,
-        entryTime: pos?.entry_time ?? null,
-        missing: false
-      });
+    const banner = $("haltBanner");
+    if (b.halted) {
+      banner.className = "banner";
+      banner.innerHTML = "🛑 <b>회로차단기 발동</b> — " + esc(b.halt_reason || "사유 미기록") +
+        (b.halted_at ? " · " + esc(fmtKst(b.halted_at)) : "") +
+        "<br><span style='font-weight:500;color:var(--muted)'>보유 포지션은 전량 청산됐고, 재개는 수동 승인 전까지 차단됩니다.</span>";
+    } else if (b.paused) {
+      banner.className = "banner gold";
+      banner.innerHTML = "⏸ <b>봇 일시정지</b> — 신규 진입이 멈춰 있습니다.";
+    } else {
+      banner.className = "banner hidden";
     }
-    for (const [mint, pos] of Object.entries(positions)) {
-      if (seen.has(mint) || mint === USDC_MINT) continue;
-      const pm = meta[mint] || null;
-      const entryUsdc = entryUsdcOf(pos, pm);
-      rows.push({
-        mint, symbol: pos.symbol || shortMint(mint), name: null, amount: 0, usd: 0,
-        priceUsd: S.prices[mint]?.usd ?? null, change24: null,
-        entryPriceUsdc: (entryUsdc && (pos.entry_tokens || pos.token_amount)) ? entryUsdc / (pos.entry_tokens || pos.token_amount) : null,
-        pnlPct: null, valueUsd: null, entryUsdc,
-        ataRentSol: pos.ata_rent_sol ?? pm?.ata_rent_sol ?? null,
-        score: pos.quant_score ?? null,
-        reasons: pos.reasons || null, entryTime: pos.entry_time ?? null, missing: true
-      });
+  }
+
+  function fmtKst(iso) {
+    if (!iso) return "—";
+    const d = new Date(iso);
+    if (isNaN(d)) return iso;
+    return kstParts(d, { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+  }
+
+  // "MM-DD HH:mm KST" 형태 (Safari/삼성 인터넷에서도 안정적)
+  function kstParts(d, opt) {
+    try {
+      const f = new Intl.DateTimeFormat("ko-KR", Object.assign({ timeZone: "Asia/Seoul", hour12: false }, opt));
+      const p = {};
+      f.formatToParts(d).forEach((x) => { if (x.type !== "literal") p[x.type] = x.value; });
+      let out = "";
+      if (p.month) out += p.month.replace(/\D/g, "").padStart(2, "0") + "-";
+      if (p.day) out += p.day.replace(/\D/g, "").padStart(2, "0") + " ";
+      if (p.hour !== undefined) out += p.hour + ":" + p.minute;
+      if (p.second) out += ":" + p.second;
+      return out.trim() + (opt && opt.second ? " KST" : "");
+    } catch (e) {
+      return d.toISOString();
     }
-    return rows.sort((a, b) => (b.usd || 0) - (a.usd || 0));
   }
 
-  /* ===================== 차트 ===================== */
-  const GRID = "rgba(255,255,255,.055)";
-  const TICK = "#7d8299";
-
-  function baseOpts(extra = {}) {
-    return {
-      responsive: true,
-      maintainAspectRatio: false,
-      animation: { duration: 420 },
-      interaction: { mode: "index", intersect: false },
-      plugins: {
-        legend: { display: false },
-        tooltip: {
-          backgroundColor: "rgba(14,14,22,.96)",
-          borderColor: "rgba(255,255,255,.12)",
-          borderWidth: 1,
-          titleFont: { size: 11.5, weight: "600" },
-          bodyFont: { size: 12 },
-          padding: 10,
-          cornerRadius: 9,
-          displayColors: false
-        }
-      },
-      scales: {
-        x: {
-          grid: { color: GRID, drawTicks: false },
-          border: { display: false },
-          ticks: { color: TICK, font: { size: 10.5 }, maxRotation: 0, autoSkip: true, maxTicksLimit: 8 }
-        },
-        y: {
-          grid: { color: GRID, drawTicks: false },
-          border: { display: false },
-          ticks: { color: TICK, font: { size: 10.5 }, padding: 6 }
-        }
-      },
-      ...extra
-    };
-  }
-
-  function initCharts() {
-    if (typeof Chart === "undefined") { console.warn("Chart.js 로드 실패"); return; }
-    Chart.defaults.color = TICK;
-    Chart.defaults.font.family = "ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,'Apple SD Gothic Neo','Malgun Gothic',sans-serif";
-
-    charts.pnl = new Chart($("pnlChart"), {
-      type: "line",
-      data: { labels: [], datasets: [{
-        label: "누적 손익 (USD)",
-        data: [],
-        borderColor: "#14F195",
-        borderWidth: 2,
-        tension: 0.25,
-        pointRadius: 3,
-        pointHoverRadius: 6,
-        pointBackgroundColor: "#0b0b12",
-        pointBorderColor: "#14F195",
-        pointBorderWidth: 2,
-        fill: true,
-        backgroundColor: (c) => {
-          const { ctx, chartArea } = c.chart;
-          if (!chartArea) return "rgba(20,241,149,.10)";
-          const g = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
-          g.addColorStop(0, "rgba(20,241,149,.30)");
-          g.addColorStop(1, "rgba(20,241,149,0)");
-          return g;
-        }
-      }] },
-      options: baseOpts({
-        plugins: {
-          legend: { display: false },
-          tooltip: {
-            ...baseOpts().plugins.tooltip,
-            callbacks: {
-              label: (c) => {
-                const v = c.parsed.y;
-                const base = S._startUsd;
-                const p = base ? (v / base) * 100 : null;
-                return `${numStr(v, { signed: true })}${p != null ? " (" + pct(p) + ")" : ""}`;
-              }
-            }
-          }
-        },
-        scales: {
-          x: { ...baseOpts().scales.x },
-          y: {
-            ...baseOpts().scales.y,
-            ticks: {
-              color: TICK, font: { size: 10.5 }, padding: 6,
-              callback: (v) => (v >= 0 ? "+" : "") + Number(v).toFixed(2)
-            }
-          }
-        }
-      })
-    });
-
-    charts.alloc = new Chart($("allocChart"), {
-      type: "doughnut",
-      data: { labels: [], datasets: [{
-        data: [],
-        backgroundColor: ["#9945FF", "#14F195", "#00D1C1", "#5B7CFA", "#FFB020", "#FF4D6D", "#7C8798"],
-        borderColor: "rgba(7,7,12,.9)",
-        borderWidth: 3,
-        hoverOffset: 6
-      }] },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        cutout: "63%",
-        animation: { duration: 420 },
-        plugins: {
-          legend: {
-            position: "bottom",
-            labels: { color: "#9aa0b8", boxWidth: 9, boxHeight: 9, usePointStyle: true, pointStyle: "circle", padding: 12, font: { size: 11 } }
-          },
-          tooltip: {
-            ...baseOpts().plugins.tooltip,
-            callbacks: { label: (c) => `${c.label} · ${money(c.parsed)}` }
-          }
-        }
-      }
-    });
-
-    charts.bar = new Chart($("barChart"), {
-      type: "bar",
-      data: { labels: [], datasets: [{
-        data: [],
-        backgroundColor: [],
-        borderRadius: 6,
-        borderSkipped: false,
-        barPercentage: 0.62
-      }] },
-      options: baseOpts({
-        plugins: {
-          legend: { display: false },
-          tooltip: {
-            ...baseOpts().plugins.tooltip,
-            callbacks: { label: (c) => pct(c.parsed.y) }
-          }
-        },
-        scales: {
-          x: { ...baseOpts().scales.x, ticks: { color: TICK, font: { size: 10.5 }, maxRotation: 0, autoSkip: true, maxTicksLimit: 6 } },
-          y: {
-            ...baseOpts().scales.y,
-            ticks: { color: TICK, font: { size: 10.5 }, padding: 6, callback: (v) => (v > 0 ? "+" : "") + v + "%" }
-          }
-        }
-      })
-    });
-
-    charts.spark = new Chart($("sparkChart"), {
-      type: "line",
-      data: { labels: [], datasets: [{
-        data: [],
-        borderColor: "#9945FF",
-        borderWidth: 1.6,
-        tension: 0.35,
-        pointRadius: 0,
-        fill: true,
-        backgroundColor: (c) => {
-          const { ctx, chartArea } = c.chart;
-          if (!chartArea) return "rgba(153,69,255,.12)";
-          const g = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
-          g.addColorStop(0, "rgba(153,69,255,.35)");
-          g.addColorStop(1, "rgba(153,69,255,0)");
-          return g;
-        }
-      }] },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        animation: false,
-        plugins: { legend: { display: false }, tooltip: { enabled: false } },
-        scales: { x: { display: false }, y: { display: false } },
-        elements: { line: { capBezierPoints: true } }
-      }
-    });
-  }
-
-  /* ===================== 렌더 ===================== */
-  function renderAll() {
-    renderHero();
-    renderParams();
-    renderPositions();
-    renderHistory();
-    renderTimeline();
-    renderCharts();
-  }
-
+  /* ---------- hero ---------- */
   function renderHero() {
-    const m = metrics();
-    S._startUsd = m.estStartUsd;
+    const a = S.snap.account, sf = S.snap.safety;
+    $("eqUnit").textContent = S.cur === "KRW" ? "KRW 환산" : "USDC";
+    $("equity").innerHTML = money(a.equity_usdc, 2) + "<small>" + (S.cur === "KRW" ? "KRW" : "USDC") + "</small>";
 
-    $("totalUsd").innerHTML = m.totalUsd != null ? curStr(m.totalUsd, "USD") : "—";
-    $("totalUnit").textContent = S.currency;
-    $("totalSol").textContent = `가용 USDC ${fn(m.usdcBal || 0, 2)} · SOL ${fn(S.sol, 4)}(가스)`;
+    const p = $("pnlPill");
+    p.className = "pill " + (sf.pnl_pct > 0 ? "g" : sf.pnl_pct < 0 ? "r" : "flat");
+    p.textContent = "원금 " + usd(sf.principal_usd) + " 대비 " + signed(sf.pnl_usd, 2, true) + " (" + pct(sf.pnl_pct) + ")";
 
-    const pnlPill = $("pnlPill");
-    if (m.totalPnlUsd != null) {
-      const p = m.estStartUsd ? (m.totalPnlUsd / m.estStartUsd) * 100 : null;
-      pnlPill.className = "pill " + cls(m.totalPnlUsd);
-      pnlPill.textContent = `${curStr(m.totalPnlUsd, "USD", { signed: true })}${p != null ? " · " + pct(p) : ""}`;
-      pnlPill.title = `누적 손익(순수 스왑 USDC) · 초기 자본 추정 ${money(m.estStartUsd, 2)} 대비 · ATA 렌트/수수료 제외`;
-    }
+    $("availPill").textContent = "가용 " + usd(a.available_usdc);
+    $("levPill").textContent = (a.margin_mode || "CROSSED") + " " + (a.leverage || 2) + "x";
 
-    $("solBal").innerHTML = fn(m.usdcBal || 0, 2) + "<small>USDC</small>";
-    $("solBalUsd").textContent = `$1 기준 · 전체의 ${m.totalUsd ? fn(((m.usdcBal || 0) / m.totalUsd) * 100, 0) : "—"}%`;
-    const solChg = m.solBalUsd;
-    $("solChg").innerHTML = m.solBalUsd != null
-      ? `${fn(S.sol, 4)}<small style="font-size:12px;color:var(--muted)"> SOL</small> <span class="subtxt" style="display:inline">${curStr(solChg, "USD")}</span>` : "—";
+    $("floor").textContent = usd(sf.floor_usd);
+    $("floorSub").innerHTML = "여유 <b class='" + (sf.buffer_usd > 0 ? "up" : "down") + "'>" + usd(sf.buffer_usd) +
+      "</b> · 자산의 " + nf(sf.buffer_pct, 1) + "%<br><span style='color:var(--muted-2)'>원금 대비 " +
+      nf(sf.to_floor_from_principal_pct, 1) + "% 하락 지점</span>";
 
-    $("tokenUsd").textContent = m.tokenUsd != null ? curStr(m.tokenUsd, "USD") : "—";
-    const tradeN = S.tokens.filter((t) => t.mint !== USDC_MINT).length;
-    $("tokenCount").textContent = tradeN
-      ? `보유 ${tradeN}종 · 시세 ${m.pricedTokens}종`
-      : "보유 토큰 없음 · USDC 대기 중";
+    const top = Math.max(sf.principal_usd, sf.equity_usdc);
+    const span = top - sf.floor_usd;
+    const w = span > 0 ? Math.max(0, Math.min(100, (sf.equity_usdc - sf.floor_usd) / span * 100)) : 0;
+    $("gaugeFill").style.width = w.toFixed(1) + "%";
+    $("gaugeLo").textContent = usd(sf.floor_usd);
+    $("gaugeHi").textContent = "원금 " + usd(sf.principal_usd);
 
-    const mixTxt = m.totalUsd ? `${fn(((m.usdcBal || 0) / m.totalUsd) * 100, 0)}% / ${fn((m.tokenUsd / m.totalUsd) * 100, 0)}%` : "—";
-    $("mix").textContent = mixTxt;
+    $("marginPill").textContent = (a.margin_mode || "CROSSED") + " 마진";
+    $("posModePill").textContent = (a.position_mode || "one-way") + " 포지션";
 
-    $("pnlSol").innerHTML = m.totalPnlUsd != null
-      ? `<span style="color:var(--${m.totalPnlUsd >= 0 ? "up" : "down"})">${curStr(m.totalPnlUsd, "USD", { signed: true })}</span>`
-      : "—";
-    $("pnlSub").textContent = `실현 ${curStr(m.realizedUsd, "USD", { signed: true })} · 미실현 ${curStr(m.unrealUsd, "USD", { signed: true })}`;
-    $("rentSub").textContent = `ATA 렌트 예치 ${sol(m.rentLockedSol || 0, 4)} SOL·회수 ${sol(m.rentReclaimedSol || 0, 4)} SOL · tx 수수료 ${sol(m.txFeeSol || 0, 4)} SOL (손익 제외)`;
+    const r = $("realized");
+    r.className = "v " + cls(S.snap.realized_pnl);
+    r.innerHTML = signed(S.snap.realized_pnl, 2, true) + "<small>USDC</small>";
+    $("realizedSub").textContent = "청산 " + S.snap.trades_count + "건" +
+      (S.snap.win_rate !== null && S.snap.win_rate !== undefined ? " · 승률 " + nf(S.snap.win_rate, 0) + "%" : "");
 
-    $("winRate").innerHTML = m.winRate != null
-      ? `${fn(m.winRate, 0)}%<small style="color:var(--muted)"> · ${m.wins}/${m.closed.length} · ${m.openCount}슬롯</small>`
-      : "—";
+    $("gross").innerHTML = usd(a.gross_notional) + "<small>" +
+      (a.gross_pct === null || a.gross_pct === undefined ? "" : " · 자산의 " + nf(a.gross_pct, 0) + "%") + "</small>";
+    $("grossSub").textContent = "상한 " + usd(a.gross_cap_usd) + " (2.0x)";
 
-    const srcPill = $("srcPill");
-    if (S.mode === "live") { srcPill.className = "pill up"; srcPill.textContent = "LIVE"; }
-    else if (S.mode === "stale") {
-      const age = S.lastLive ? Math.round((Date.now() - S.lastLive) / 1000) : null;
-      srcPill.className = "pill warn";
-      srcPill.textContent = age == null ? "지연" : "지연 " + age + "s";
-    }
-    else if (S.mode === "snapshot") { srcPill.className = "pill warn"; srcPill.textContent = "SNAPSHOT " + snapAge() + "m"; }
-    else if (S.mode === "none") { srcPill.className = "pill down"; srcPill.textContent = "NO DATA"; }
+    const up = S.snap.bot.uptime_sec;
+    $("uptime").textContent = up === null || up === undefined ? "—"
+      : (up > 86400 ? Math.floor(up / 86400) + "일 " : "") + Math.floor((up % 86400) / 3600) + "시간 " + Math.floor((up % 3600) / 60) + "분째 연속";
 
-    $("footUpdated").textContent = "최종 갱신 " + isoShort(Date.now());
+    drawSpark();
   }
 
-  function renderParams() {
-    const c = S.cfg;
-    const box = $("params");
-    if (!c) { box.innerHTML = `<div class="empty">quant_config.json 없음</div>`; $("weights").innerHTML = ""; return; }
-    const item = (k, v, unit = "") =>
-      `<div class="p"><div class="k">${esc(k)}</div><div class="val">${esc(v)}${unit ? `<span style="font-size:11px;color:var(--muted);font-weight:500">${esc(unit)}</span>` : ""}</div></div>`;
-    box.innerHTML = [
-      item("전략 버전", "v" + (c.version ?? "?")),
-      item("기준통화", (c.base_currency || "USDC") + " 메인"),
-      item("min_score", c.min_score ?? "—", " /100"),
-      item("슬롯 크기", c.slot_pct != null ? fn(c.slot_pct * 100, 0) : "—", " % (복리)"),
-      item("최대 슬롯", c.max_slots ?? "—"),
-      item("매수 우위", c.min_buy_ratio != null ? "×" + fn(c.min_buy_ratio, 2) : "—"),
-      item("최소 유동성", c.min_liq_usd != null ? "$" + fn(c.min_liq_usd / 1000, 0) + "K" : "—"),
-      item("24h 거래대금", c.min_vol24_usd != null ? "$" + fn(c.min_vol24_usd / 1000000, 1) + "M" : "—"),
-      item("24h 상한", c.max_h24_pct != null ? fn(c.max_h24_pct, 0) + "%" : "—"),
-      item("목표 수익", c.target_pct != null ? "+" + fn(c.target_pct, 1) + "%" : "—"),
-      item("트레일링", c.trailing_enabled === false ? "끔" : (c.trailing_activate_pct != null ? `+${fn(c.trailing_activate_pct, 1)}% → -${fn(c.trailing_drop_pct, 1)}%` : "—")),
-      item("ATR 진입(15분봉)", c.min_atr_pct != null ? "≥" + fn(c.min_atr_pct / (c.atr_hourly_mult || 2.2), 2) + "%" : "—"),
-      item("동적 손절", c.atr_stop_enabled === false ? "비활성" : ((c.atr_stop_max_pct != null && c.atr_stop_min_pct != null) ? `${fn(c.atr_stop_max_pct, 1)} ~ ${fn(c.atr_stop_min_pct, 1)}% (×${fn(c.atr_stop_mult, 1)}ATR)` : "—")),
-      item(c.atr_stop_enabled === false ? "손절(고정)" : "손절(폴백)", c.stop_loss_pct != null ? fn(c.stop_loss_pct, 1) + "%" : "—"),
-      item("SOL 급락 컷", c.sol_crash_h1_pct != null ? fn(c.sol_crash_h1_pct, 1) + "%/1h" : "—"),
-      item("가스 예비", c.sol_gas_reserve != null ? fn(c.sol_gas_reserve, 2) + " SOL" : "—")
-    ].join("");
-
-    const w = c.weights || {};
-    const names = {
-      ema_trend: "EMA 추세", bb_breakout: "볼린저 돌파", donchian_high: "돈치안 고점",
-      rsi_strength: "RSI 강도", vol_flow: "거래량·수급"
-    };
-    const keys = Object.keys(w);
-    const max = Math.max(1, ...keys.map((k) => Number(w[k]) || 0));
-    const order = Object.keys(names).filter((k) => k in w).concat(keys.filter((k) => !(k in names)));
-    $("weights").innerHTML = order.map((k) =>
-      `<div class="wrow"><span>${esc(names[k] || k)}</span>
-        <span class="wbar"><i style="width:${clamp(((Number(w[k]) || 0) / max) * 100, 4, 100)}%"></i></span>
-        <span class="num">${fn(w[k] || 0, 0)}</span></div>`
-    ).join("");
+  /* ---------- sparkline ---------- */
+  function drawSpark() {
+    const svg = $("spark");
+    const W = 320, H = 66, pad = 4;
+    const pts = ((S.hist && S.hist.points) || []).slice(-400);
+    if (pts.length < 2) {
+      svg.innerHTML = "<text x='4' y='38' fill='#5c6072'>추이 데이터가 쌓이는 중…</text>";
+      return;
+    }
+    const es = pts.map((p) => p.e);
+    const principal = S.snap.safety.principal_usd;
+    const mid = es.reduce((a, b) => a + b, 0) / es.length;
+    let lo = Math.min(...es), hi = Math.max(...es);
+    const minSpan = Math.max(Math.abs(mid) * 0.002, 0.02);
+    if (hi - lo < minSpan) { const c = (hi + lo) / 2; lo = c - minSpan / 2; hi = c + minSpan / 2; }
+    const padY = (hi - lo) * 0.18;
+    lo -= padY; hi += padY;
+    const x = (i) => pad + (i / (pts.length - 1)) * (W - pad * 2);
+    const y = (v) => H - pad - ((v - lo) / (hi - lo)) * (H - pad * 2);
+    const line = pts.map((p, i) => (i ? "L" : "M") + x(i).toFixed(1) + " " + y(p.e).toFixed(1)).join(" ");
+    const area = line + " L" + x(pts.length - 1).toFixed(1) + " " + (H - pad) + " L" + x(0).toFixed(1) + " " + (H - pad) + " Z";
+    const lastV = es[es.length - 1];
+    const upCol = lastV >= es[0] ? "#0ECB81" : "#F6465D";
+    const pLine = (principal > lo && principal < hi)
+      ? "<line x1='" + pad + "' x2='" + (W - pad) + "' y1='" + y(principal).toFixed(1) + "' y2='" + y(principal).toFixed(1) +
+        "' stroke='rgba(240,185,11,.4)' stroke-width='1' stroke-dasharray='4 4'/>"
+      : "";
+    svg.innerHTML =
+      "<defs><linearGradient id='gsp' x1='0' y1='0' x2='0' y2='1'>" +
+      "<stop offset='0%' stop-color='" + upCol + "' stop-opacity='.28'/>" +
+      "<stop offset='100%' stop-color='" + upCol + "' stop-opacity='0'/></linearGradient></defs>" +
+      pLine +
+      "<path d='" + area + "' fill='url(#gsp)'/>" +
+      "<path d='" + line + "' fill='none' stroke='" + upCol + "' stroke-width='1.8' stroke-linejoin='round'/>" +
+      "<circle cx='" + x(pts.length - 1).toFixed(1) + "' cy='" + y(lastV).toFixed(1) + "' r='2.6' fill='" + upCol + "'/>";
   }
 
+  /* ---------- strategy ---------- */
+  function renderStrategy() {
+    const st = S.snap.strategy || {};
+    $("badges").innerHTML = (st.badges || []).map((b, i) =>
+      "<span class='badge" + (i === 0 ? "" : " dim") + "'>" + esc(b) + "</span>").join("");
+    $("stratHint").textContent = st.name || "S1-B 2x";
+    $("stratText").textContent = st.text || "";
+  }
+
+  /* ---------- positions ---------- */
   function renderPositions() {
-    const rows = holdings();
+    const list = S.snap.positions || [];
     const body = $("posBody");
-    if (!rows.length) {
-      body.innerHTML = `<tr><td colspan="9" class="empty">보유 토큰 없음 · USDC 대기 중</td></tr>`;
-      $("posHint").textContent = "지갑 잔액 기준 · 15초 갱신";
-      $("posNote").textContent = "기준통화 USDC · 코인 수익률 = 평가액 ÷ 진입 원가(순수 스왑 USDC) − 1";
+    $("posHint").textContent = list.length ? list.length + "건 보유 · 30초마다 감시" : "30초마다 손절·트레일 감시";
+    if (!list.length) {
+      body.innerHTML = "<div class='empty'><b>현재 0포지션 · 4시간봉 돌파 대기 중</b>" +
+        "<span>7종목 모두 진입 조건(40봉 돌파 + BB 압축)을 기다리고 있습니다.</span></div>";
       return;
     }
-    body.innerHTML = rows.map((r) => {
-      const init = (r.symbol || "?").slice(0, 2).toUpperCase();
-      const pnl = r.pnlPct;
-      const val = r.valueUsd;
-      const src = r.missing
-        ? `<span class="tag warn">잔액 없음</span>`
-        : (r.score != null ? `<span class="tag buy">${r.score}</span>` : `<span class="tag" style="background:rgba(255,255,255,.06);color:var(--muted)">보유</span>`);
-      return `<tr>
-        <td><div class="tk"><div class="avatar">${esc(init)}</div>
-          <div><div class="nm">${esc(r.symbol)}</div>
-          <div class="mt">${esc(shortMint(r.mint))}</div></div></div></td>
-        <td class="mono">${amt(r.amount)}</td>
-        <td>${r.priceUsd != null ? priceStr(r.priceUsd) : "시세 없음"}
-          ${r.change24 != null ? `<div class="subtxt" style="font-size:10.5px;color:var(--${r.change24 >= 0 ? "up" : "down"})">${pct(r.change24, 1)}</div>` : ""}</td>
-        <td><strong>${r.usd != null ? curStr(r.usd, "USD") : "—"}</strong></td>
-        <td class="mono">${r.entryPriceUsdc != null ? fn(r.entryPriceUsdc, 8) : "—"}</td>
-        <td title="코인 가격만의 변동률 (USDC 기준)">${pnl != null ? `<span class="pill ${cls(pnl)}">${pct(pnl)}</span>` : "—"}</td>
-        <td title="평가 손익 = 현재 평가액 − 진입 원가(순수 스왑 USDC)">${val != null ? `<span class="pill ${cls(val)}">${curStr(val, "USD", { signed: true })}</span>` : "—"}${r.entryUsdc != null ? `<div class="subtxt" style="font-size:10.5px;color:var(--muted-2)">원가 ${curStr(r.entryUsdc, "USD")}</div>` : ""}</td>
-        <td>${src}</td>
-        <td><a class="sol" href="https://solscan.io/token/${encodeURIComponent(r.mint)}" target="_blank" rel="noopener">Solscan</a></td>
-      </tr>`;
+    const cards = list.map((p) => {
+      const dirCls = p.dir === "LONG" ? "g" : "r";
+      return "<div class='poscard'>" +
+        "<div class='row'><b style='font-size:14px'>" + esc(short(p.symbol)) + "</b>" +
+        "<span class='pill " + dirCls + "'>" + esc(p.dir) + " " + (p.leverage || 2) + "x</span>" +
+        "<span class='pill flat'>" + esc(p.symbol) + "</span>" +
+        "<span class='pill " + (p.upnl > 0 ? "g" : p.upnl < 0 ? "r" : "mute") + "' style='margin-left:auto'>uPnL " +
+        signed(p.upnl, 2, true) + "</span></div>" +
+        "<div class='posgrid'>" +
+        "<div><span>수량</span><b>" + nf(p.qty, 4) + "</b></div>" +
+        "<div><span>명목</span><b>" + usd(p.notional) + "</b></div>" +
+        "<div><span>진입가</span><b>" + px(p.entry) + "</b></div>" +
+        "<div><span>현재 마크가</span><b>" + px(p.mark) + "</b></div>" +
+        "<div><span>손절/트레일</span><b class='down'>" + px(p.stop) + "</b></div>" +
+        "<div><span>손절까지</span><b>" + nf(p.dist_to_stop_pct, 2) + "%</b></div>" +
+        "</div>" + (p.opened_at_kst ? "<div class='flag' style='margin-top:7px'>진입 " + esc(p.opened_at_kst) + "</div>" : "") +
+        "</div>";
     }).join("");
-    const rentSum = rows.reduce((s, r) => s + (isFinite(r.ataRentSol) ? Number(r.ataRentSol) : 0), 0);
-    $("posHint").textContent = `지갑 잔액 기준 · 15초 갱신 · ${rows.length}종`;
-    $("posNote").textContent = `기준통화 USDC · 코인 수익률 = 평가액 ÷ 진입 원가(순수 스왑 USDC) − 1 · 평가지 손익 = 평가액 − 원가 · ATA 렌트 예치금 ${sol(rentSum, 4)} SOL은 되찾을 수 있는 예치금으로 평가액·손익에서 제외`;
+    body.innerHTML = cards;
   }
 
-  function renderHistory() {
-    const hist = (S.state?.history || []).slice().sort((a, b) => b.time - a.time);
-    const body = $("histBody");
-    if (!hist.length) { body.innerHTML = `<tr><td colspan="8" class="empty">거래 기록 없음</td></tr>`; return; }
-    const hm = metrics();
-    $("histNote").innerHTML = `회계 기준: 2026-11-26부터 손익 = 회수 USDC(스왑) − 투입 USDC(스왑) · ` +
-      `그 이전 SOL 기준 기록은 그 시점 SOL/USD로 달러 환산해 표시 · ` +
-      `ATA 렌트 예치금(보유 중 잠김 ${sol(hm.rentLockedSol || 0, 4)} SOL, 회수 ${sol(hm.rentReclaimedSol || 0, 4)} SOL)과 ` +
-      `tx 수수료(${sol(hm.txFeeSol || 0, 4)} SOL)는 손익에 섞지 않고 별도 집계합니다.`;
-    const closedBySig = {};
-    for (const t of closedTrades()) if (t.sig) closedBySig[t.sig] = t;
-    body.innerHTML = hist.map((h) => {
-      const isSell = h.action === "SELL" || h.action === "CORE_EXIT";
-      const isCore = h.action.startsWith("CORE");
-      const isMigrate = h.action === "MIGRATE_USDC";
-      const tag = isMigrate
-        ? `<span class="tag buy">기준통화 전환</span>`
-        : isCore
-        ? `<span class="tag core">${h.action}</span>`
-        : `<span class="tag ${isSell ? "sell" : "buy"}">${h.action}</span>`;
-      const rec = closedBySig[h.sig || h.buy_sig] || null;
-      const pnlUsd = h.pnl_usdc ?? (h.pnl_sol != null ? h.pnl_sol * (solUsdAt(h.time) || 1) : (rec ? rec.pnlUsd : null));
-      const pnlPct = h.pnl_pct ?? (rec ? rec.pnlPct : null);
-      const inUsd = h.entry_usdc ?? (h.entry_sol != null ? h.entry_sol * (solUsdAt(h.time) || 1) : (h.sol != null ? h.sol * (solUsdAt(h.time) || 1) : null));
-      const outUsd = h.out_usdc ?? (h.out_sol != null ? h.out_sol * (solUsdAt(h.time) || 1) : null);
-      const noteBits = [];
-      if (h.usdc_received != null) noteBits.push(`${fn(h.swap_sol, 4)} SOL → ${fn(h.usdc_received, 2)} USDC 기준통화 전환 · SOL ${fn(h.sol_after, 4)} 남김`);
-      if (h.entry_usdc != null && h.out_usdc != null) noteBits.push(`스왑 ${fn(h.entry_usdc, 2)} → ${fn(h.out_usdc, 2)} USDC`);
-      if (h.entry_sol != null && h.out_sol != null) noteBits.push(`SOL 기록 ${fn(h.entry_sol, 4)} → ${fn(h.out_sol, 6)} SOL (달러 환산 표시)`);
-      if (h.ata_rent_sol != null) noteBits.push(`ATA 렌트 ${h.action === "SELL" ? "회수" : "예치"} ${fn(h.ata_rent_sol, 6)} SOL(별도)`);
-      if (h.tx_fee_sol != null) noteBits.push(`tx 수수료 ${fn(h.tx_fee_sol, 6)} SOL(별도)`);
-      const pnlTip = noteBits.length ? noteBits.join(" · ") : "";
-      return `<tr>
-        <td class="mono" style="color:var(--muted)">${fullTime(h.time)}</td>
-        <td><div class="tk"><div class="avatar">${esc((h.symbol || (isMigrate ? "USDC" : "?")).slice(0, 2).toUpperCase())}</div>
-          <div><div class="nm">${esc(h.symbol || (isMigrate ? "USDC" : "?"))}</div><div class="mt">${esc(h.mint ? shortMint(h.mint) : "—")}</div></div></div></td>
-        <td>${tag}</td>
-        <td class="mono">${inUsd != null ? fn(inUsd, 3) : "—"}</td>
-        <td class="mono">${outUsd != null ? fn(outUsd, 3) : "—"}</td>
-        <td class="mono" title="${esc(pnlTip)}" style="color:var(--${pnlUsd == null ? "muted" : pnlUsd >= 0 ? "up" : "down"})">${pnlUsd != null ? (pnlUsd > 0 ? "+" : "") + fn(pnlUsd, 3) : "—"}</td>
-        <td>${pnlPct != null ? `<span class="pill ${cls(pnlPct)}">${pct(pnlPct)}</span>` : "—"}</td>
-        <td><a class="sol" href="https://solscan.io/tx/${encodeURIComponent(h.sig || h.buy_sig || "")}" target="_blank" rel="noopener">${(h.sig || h.buy_sig) ? (h.sig || h.buy_sig).slice(0, 6) + "…" + (h.sig || h.buy_sig).slice(-4) : "—"}</a></td>
-      </tr>`;
+  /* ---------- scan ---------- */
+  function renderScan() {
+    const sc = S.snap.scan || {};
+    const syms = sc.symbols || [];
+    $("scanHint").textContent = (syms.length) + "종목 · 4시간 확정봉";
+    $("lastScanPill").textContent = "마지막 스캔 " + (sc.ts_kst ? sc.ts_kst.replace(" KST", "") : "—");
+
+    const grid = syms.map((s) => {
+      const gate = s.bbw_gate_pct;
+      const pass = s.squeeze === true;
+      const sig = s.signal;
+      let badge = "mute", txt = WHY[s.why] || s.why || "—";
+      if (sig === 1) { badge = "g"; txt = "LONG 신호"; }
+      else if (sig === -1) { badge = "r"; txt = "SHORT 신호"; }
+      const w = gate === null || gate === undefined ? 0 : Math.max(2, Math.min(100, gate));
+      return "<div class='sym" + (s.has_position ? " pos" : "") + "'>" +
+        "<div class='symhead'><b>" + esc(short(s.symbol)) + "</b><span class='tk'>" + esc(s.symbol) + "</span>" +
+        "<span class='badge " + (badge === "mute" ? "dim" : "") + "' style='" +
+        (badge === "g" ? "border-color:rgba(14,203,129,.4);color:#0ECB81;background:rgba(14,203,129,.12)" :
+         badge === "r" ? "border-color:rgba(246,70,93,.4);color:#F6465D;background:rgba(246,70,93,.12)" : "") +
+        "'>" + esc(txt) + "</span></div>" +
+        "<div class='symprice'>" + px(s.price) + "<small>4h 종가 " + px(s.close) + "</small></div>" +
+        "<div class='bbw'><div class='bbw-bar'><i class='" + (pass ? "pass" : "") + "' style='width:" + w.toFixed(1) + "%'></i><u style='left:20%'></u></div>" +
+        "<div class='bbw-lbl'><b>BB폭 " + (gate === null || gate === undefined ? "—" : nf(gate, 1) + "%") + "</b><span>압축 기준 20%</span></div></div>" +
+        "<div class='symfoot'><span>ATR " + nf(s.atr_pct, 2) + "%</span><span>40봉고가 " + nf(s.dist_to_high_pct, 1) + "%</span></div>" +
+        "</div>";
     }).join("");
+    $("symGrid").innerHTML = grid || "<div class='empty'>스캔 데이터 없음</div>";
+    renderNextScan();
   }
 
-  function renderTimeline() {
-    const list = $("timeline");
-    if (!S.evolution.length) {
-      list.innerHTML = `<li class="tl"><div class="bullet"></div><div class="note">자가진화 로그가 아직 없습니다.</div></li>`;
+  function renderNextScan() {
+    const sc = S.snap.scan || {};
+    const el = $("nextScanPill");
+    if (!sc.next_bar_close_ms) { el.textContent = "다음 스캔 —"; return; }
+    const diff = sc.next_bar_close_ms - Date.now();
+    if (diff <= 0) { el.textContent = "다음 스캔 · 곧 (마감 처리 중)"; return; }
+    const h = Math.floor(diff / 3600000), m = Math.floor((diff % 3600000) / 60000);
+    const when = new Date(sc.next_bar_close_ms).toLocaleTimeString("ko-KR",
+      { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", hour12: false });
+    el.textContent = "다음 스캔 " + when + " · " + (h ? h + "시간 " : "") + m + "분 후";
+  }
+
+  /* ---------- trades ---------- */
+  function renderTrades() {
+    const ts = S.snap.trades || [];
+    const body = $("tradeBody");
+    $("tradeHint").textContent = S.snap.trades_count + "건 누적 · 최근 " + ts.length + "건";
+    if (!ts.length) {
+      body.innerHTML = "<div class='empty'><b>아직 체결된 거래가 없습니다 (0건)</b>" +
+        "<span>신호가 나와 진입하면 여기에 진입·청산·손익이 쌓입니다.</span></div>";
       return;
     }
-    list.innerHTML = S.evolution.map((e) => {
-      const kind = ["trade", "init", "tune"].includes(e.kind) ? e.kind : "";
-      return `<li class="tl ${kind}">
-        <div class="bullet"></div>
-        <div class="when">${e.ts ? fullTime(e.ts / 1000) : "—"}${e.ver ? " · " + esc(e.ver) : ""}</div>
-        <div class="head">${esc(e.head || e.raw)}</div>
-        ${e.note ? `<div class="note">${esc(e.note)}</div>` : ""}
-      </li>`;
+    const rows = ts.map((t) => {
+      const dir = t.dir === "LONG" ? "<span class='pill g'>LONG</span>" : "<span class='pill r'>SHORT</span>";
+      return "<tr><td class='mono' style='font-size:11px;color:var(--muted)'>" + esc((t.closed_at_kst || "").replace("T", " ").slice(5, 16)) + "</td>" +
+        "<td><b>" + esc(short(t.symbol)) + "</b></td><td>" + dir + "</td>" +
+        "<td class='r'>" + nf(t.qty, 4) + "</td>" +
+        "<td class='r'>" + px(t.entry) + " → " + px(t.exit) + "</td>" +
+        "<td class='r " + cls(t.pnl) + "'>" + signed(t.pnl, 2) + "</td>" +
+        "<td class='r " + cls(t.pnl_pct) + "'>" + pct(t.pnl_pct) + "</td>" +
+        "<td class='r'>" + (t.fees === null || t.fees === undefined ? "—" : nf(t.fees, 4)) + "</td>" +
+        "<td>" + esc(CLOSE_REASON[t.reason] || t.reason || "—") + "</td></tr>";
+    }).join("");
+    body.innerHTML = "<div class='tbl-scroll'><table><thead><tr><th>청산</th><th>종목</th><th>방향</th>" +
+      "<th class='r'>수량</th><th class='r'>진입 → 청산</th><th class='r'>손익</th><th class='r'>%</th>" +
+      "<th class='r'>수수료</th><th>사유</th></tr></thead><tbody>" + rows + "</tbody></table></div>";
+  }
+
+  /* ---------- scan log ---------- */
+  function renderScanLog() {
+    const rows = (S.snap.recent_scans || []).slice(0, 12);
+    const el = $("scanLog");
+    if (!rows.length) { el.innerHTML = "<li><span class='r'>기록 없음</span></li>"; return; }
+    el.innerHTML = rows.map((r) => {
+      const bits = [];
+      if ((r.entries || []).length) bits.push("체결 " + r.entries.map(short).join(", "));
+      else if ((r.signals || []).length) bits.push("신호 " + r.signals.map(short).join(", "));
+      else bits.push("신호 없음");
+      if ((r.skipped || []).length) bits.push("건너뜀: " + r.skipped.join(", "));
+      return "<li><span class='t'>" + esc((r.ts_kst || "").replace(" KST", "").replace(/^\d{4}-/, "")) + "</span>" +
+        "<span class='r'>" + esc(REASON[r.reason] || r.reason || "—") + " · " + esc(bits.join(" · ")) + "</span>" +
+        "<span class='tag'>" + (r.halted ? "HALTED " : "") + usd(r.equity) + "</span></li>";
     }).join("");
   }
 
-  function renderCharts() {
-    if (!charts.pnl) return;
-    const m = metrics();
-    const closed = m.closed;
-    const f = unitFactor("USD");          // 내부 계산은 USDC(=USD) 기준
-    S._closed = closed;
-
-    $("pnlHint").textContent = `실현 손익 (${S.currency}) · 스왑 USDC 기준 · 마지막 점 = 미실현 포함`;
-    $("barHint").textContent = `청산 손익 (${S.currency}) · 스왑 USDC 기준`;
-    $("allocHint").textContent = `${S.currency} 기준`;
-
-    // 1) 누적 손익
-    const labels = [], data = [];
-    let cum = 0;
-    labels.push("시작"); data.push(0);
-    for (const t of closed) {
-      cum += (t.pnlUsd || 0);
-      labels.push(hhmm(t.time));
-      data.push(cum * f);
-    }
-    if (closed.length) {
-      labels.push("현재");
-      data.push((cum + (m.unrealUsd || 0)) * f);
-    }
-    charts.pnl.data.labels = labels;
-    charts.pnl.data.datasets[0].data = data;
-    charts.pnl.data.datasets[0].pointBackgroundColor = data.map((_, i) =>
-      i === data.length - 1 && closed.length ? "#9945FF" : "#0b0b12");
-    charts.pnl.data.datasets[0].pointBorderColor = data.map((_, i) =>
-      i === data.length - 1 && closed.length ? "#9945FF" : "#14F195");
-    charts.pnl.options.scales.y.ticks.callback = axisFmt;
-    charts.pnl.options.plugins.tooltip.callbacks.label = (c) => {
-      const start = m.estStartUsd ? m.estStartUsd * f : null;
-      const p = start ? (c.parsed.y / start) * 100 : null;
-      return numStr(c.parsed.y, { signed: true }) + (p != null ? " (" + pct(p) + ")" : "");
-    };
-    charts.pnl.data.datasets[0].label = `누적 손익 (${S.currency})`;
-    charts.pnl.update();
-
-    // 2) 자산 구성
-    const alloc = [];
-    if (m.usdcBal) alloc.push(["USDC", m.usdcBal]);
-    if (m.solBalUsd) alloc.push(["SOL(가스)", m.solBalUsd]);
-    for (const r of holdings()) if (r.usd && r.usd > 0.01) alloc.push([r.symbol, r.usd]);
-    alloc.sort((a, b) => b[1] - a[1]);
-    let sliced = alloc;
-    if (alloc.length > 6) {
-      const head = alloc.slice(0, 6);
-      const rest = alloc.slice(6).reduce((s, x) => s + x[1], 0);
-      sliced = head.concat([["기타 " + (alloc.length - 6), rest]]);
-    }
-    charts.alloc.data.labels = sliced.map((x) => x[0]);
-    charts.alloc.data.datasets[0].data = sliced.map((x) => x[1]);
-    charts.alloc.options.plugins.tooltip.callbacks.label = (c) => `${c.label} · ${curStr(c.parsed, "USD")}`;
-    charts.alloc.update();
-
-    // 3) 거래별 실현 손익 (선택 통화)
-    charts.bar.data.labels = closed.map((t) => `${t.symbol} ${hhmm(t.time)}`);
-    charts.bar.data.datasets[0].data = closed.map((t) => (t.pnlUsd || 0) * f);
-    charts.bar.data.datasets[0].backgroundColor = closed.map((t) =>
-      (t.pnlPct ?? 0) >= 0 ? "rgba(20,241,149,.75)" : "rgba(255,77,109,.75)");
-    charts.bar.options.scales.y.ticks.callback = axisFmt;
-    charts.bar.options.plugins.tooltip.callbacks.label = (c) => {
-      const t = S._closed?.[c.dataIndex];
-      return numStr(c.parsed.y, { signed: true }) + (t && t.pnlPct != null ? ` (${pct(t.pnlPct)})` : "");
-    };
-    charts.bar.update();
-
-    // 4) 세션 스파크라인
-    if (m.totalUsd != null) pushSnapshot(m.totalUsd);
-    const snaps = loadSnapshots();
-    charts.spark.data.labels = snaps.map((s) => "");
-    charts.spark.data.datasets[0].data = snaps.map((s) => s.v);
-    charts.spark.update("none");
+  /* ---------- footer ---------- */
+  function renderFooter() {
+    const g = S.snap.generated_at_ms;
+    $("footUpdated").textContent = g ? kstParts(new Date(g), { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "—";
+    const fx = S.snap.fx || {};
+    $("footFx").textContent = fx.usd_krw ? ("1 USD = " + nf(fx.usd_krw, 2) + " KRW" +
+      (fx.ok ? "" : " (캐시)")) : "—";
   }
 
-  /* ===================== 로컬 관측 스냅샷 ===================== */
-  const SNAP_KEY = "sq_snapshots_v1";
-  function loadSnapshots() {
-    try {
-      const raw = localStorage.getItem(SNAP_KEY);
-      if (!raw) return [];
-      const arr = JSON.parse(raw);
-      return Array.isArray(arr) ? arr.filter((x) => x && isFinite(x.v) && isFinite(x.t)) : [];
-    } catch (e) { return []; }
-  }
-  function pushSnapshot(v) {
-    try {
-      const arr = loadSnapshots();
-      const last = arr[arr.length - 1];
-      const now = Date.now();
-      if (last && now - last.t < 60000) { last.v = v; }
-      else arr.push({ t: now, v });
-      while (arr.length > 720) arr.shift();
-      localStorage.setItem(SNAP_KEY, JSON.stringify(arr));
-    } catch (e) { /* 저장 실패 무시 */ }
+  function render() {
+    renderHeader();
+    renderHero();
+    renderStrategy();
+    renderPositions();
+    renderScan();
+    renderTrades();
+    renderScanLog();
+    renderFooter();
   }
 
-  /* ===================== 통화 토글 · 환율 ===================== */
-  async function fetchFx() {
+  /* ---------- currency ---------- */
+  function setCur(cur) {
+    S.cur = cur;
+    localStorage.setItem("bq.cur", cur);
+    document.querySelectorAll("#curToggle button").forEach((b) =>
+      b.classList.toggle("on", b.dataset.cur === cur));
+    if (S.snap) render();
+  }
+
+  async function refreshFx() {
     const sources = [
       "https://open.er-api.com/v6/latest/USD",
       "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json"
     ];
     for (const url of sources) {
       try {
-        const j = await fetchJson(url);
-        const rate = Number(j?.rates?.KRW ?? j?.usd?.krw);
-        if (isFinite(rate) && rate > 100) {
+        const r = await fetch(url, { cache: "no-store" });
+        if (!r.ok) continue;
+        const j = await r.json();
+        const rate = Number((j && j.rates && j.rates.KRW) || (j && j.usd && j.usd.krw));
+        if (isFinite(rate) && rate > 500 && rate < 4000) {
           S.krw = rate;
-          S.krwSource = hostOf(url);
-          updateFxLabels();
+          if (S.snap) render();
           return;
         }
-      } catch (e) { console.warn("환율 조회 실패", hostOf(url), e.message); }
-    }
-    if (!S.krw) { S.krw = 1400; S.krwSource = "기본값"; }
-    updateFxLabels();
-  }
-
-  function updateFxLabels() {
-    const b = document.querySelector('#curToggle button[data-cur="KRW"]');
-    if (!b) return;
-    b.title = (S.krwSource === "기본값" || !S.krw)
-      ? "환율 조회 실패 · 기본값 ₩1,400/USD 적용"
-      : `1 USD = ₩${fn(S.krw, 0)} (${S.krwSource})`;
-  }
-
-  function setCurrency(cur) {
-    if (["SOL", "USD", "KRW"].indexOf(cur) < 0) return;
-    S.currency = cur;
-    try { localStorage.setItem("sq_currency_v1", cur); } catch (e) { /* 무시 */ }
-    document.querySelectorAll("#curToggle button").forEach((b) => b.classList.toggle("on", b.dataset.cur === cur));
-    renderHero();
-    renderPositions();
-    renderHistory();
-    renderCharts();
-  }
-
-  function initCurrency() {
-    try {
-      const saved = localStorage.getItem("sq_currency_v1");
-      if (["SOL", "USD", "KRW"].indexOf(saved) >= 0) S.currency = saved;
-    } catch (e) { /* 무시 */ }
-    document.querySelectorAll("#curToggle button").forEach((b) => {
-      b.classList.toggle("on", b.dataset.cur === S.currency);
-      b.addEventListener("click", () => setCurrency(b.dataset.cur));
-    });
-    updateFxLabels();
-    fetchFx();
-  }
-
-  /* ===================== 상태 표시 ===================== */
-  function setStatus(state, text) {
-    const dot = $("dot");
-    dot.className = "dot" + (state === "live" ? " live" : state === "err" ? " err" : "");
-    $("statusText").textContent = text;
-  }
-
-  function toast(msg) {
-    const t = $("toast");
-    t.textContent = msg;
-    t.classList.add("on");
-    clearTimeout(t._h);
-    t._h = setTimeout(() => t.classList.remove("on"), 2200);
-  }
-
-  /* ===================== 갱신 루프 ===================== */
-  async function refreshLive(manual = false) {
-    if (busy) return;
-    if (!manual && S.backoffUntil && Date.now() < S.backoffUntil) return;
-    busy = true;
-    $("refreshBtn").classList.add("spin");
-    try {
-      const now = Date.now();
-      const lastTokenTry = Math.max(S.lastTokens || 0, S.lastTokenTry || 0);
-      const needTokens = !S.tokens.length || (now - lastTokenTry > 90000);
-      const needPrices = !Object.keys(S.prices).length || !S.lastPrices || (now - S.lastPrices > 45000);
-
-      let wallet = null;
-      if (needTokens || !S.backoffUntil || now >= S.backoffUntil) {
-        if (needTokens) S.lastTokenTry = now;
-        try { wallet = await fetchWallet(needTokens); } catch (e) { console.warn("지갑 조회 실패:", e.message); }
-      }
-
-      const statePositions = Object.keys(S.state?.positions || {});
-      const snapTokens = (S.snapshot?.tokens || []).map((t) => ({ mint: t.mint, amount: t.amount, decimals: t.decimals, account: t.account }));
-      const mints = (wallet && wallet.tokenOk)
-        ? wallet.tokens.map((t) => t.mint)
-        : [...new Set([...(S.tokens.length ? S.tokens : snapTokens).map((t) => t.mint), ...statePositions])];
-
-      let prices = {};
-      let priceErr = null;
-      if (needPrices) {
-        try {
-          prices = await fetchPrices(mints);
-          if (Object.keys(prices).length) S.lastPrices = Date.now();
-        } catch (e) { priceErr = e; }
-      }
-
-      // 시세 병합: 라이브 → 직전 값 → 봇 스냅샷
-      if (Object.keys(prices).length) S.prices = { ...S.prices, ...prices };
-      if (!(S.prices[SOL_MINT] && S.prices[SOL_MINT].usd) && S.snapshot?.sol_usd) {
-        S.prices[SOL_MINT] = { usd: S.snapshot.sol_usd, source: "snapshot", change24: null };
-      }
-      for (const t of (S.snapshot?.tokens || [])) {
-        if (!S.prices[t.mint] && t.usd_price) {
-          S.prices[t.mint] = { usd: t.usd_price, symbol: t.symbol, source: "snapshot", change24: t.change24 ?? null };
-        }
-      }
-      S.solUsd = S.prices[SOL_MINT]?.usd ?? null;
-
-      if (wallet && wallet.sol != null) {
-        S.sol = wallet.sol;
-        if (wallet.tokenOk) { S.tokens = wallet.tokens; S.lastTokens = Date.now(); }
-        else if (!S.tokens.length) S.tokens = snapTokens;
-        // 기준통화 현금(USDC): 실시간 토큰 잔액에서 읽고, 없으면 스냅샷 값
-        const u = S.tokens.find((t) => t.mint === USDC_MINT);
-        S.usdc = u ? u.amount : (S.snapshot?.usdc != null ? Number(S.snapshot.usdc) : 0);
-        S.mode = "live";
-        S.lastLive = Date.now();
-        S.failStreak = 0;
-        S.backoffUntil = 0;
-        setStatus("live", "실시간 · " + hhmm(Date.now() / 1000) + " 갱신");
-      } else if (S.lastLive) {
-        // 직전 실시간 값을 유지하고 지연만 표시 (스냅샷보다 최신)
-        S.mode = "stale";
-        S.failStreak = (S.failStreak || 0) + 1;
-        if (S.failStreak >= 2) S.backoffUntil = Date.now() + 20000;
-        setStatus("", "일시 지연 · " + Math.round((Date.now() - S.lastLive) / 1000) + "초 전 값");
-      } else if (S.snapshot) {
-        applySnapshot();
-      } else {
-        S.mode = "none";
-        setStatus("err", "데이터 없음 · 재시도 중");
-      }
-
-      const okHost = rpcBase ? hostOf(rpcBase) : "—";
-      $("diagLine").textContent = "RPC " + okHost +
-        ((wallet && wallet.tokenOk === false && S.tokens.length) ? " · 토큰 목록 직전값" : "") +
-        " · 시세 " + Object.keys(S.prices).length + "종";
-      $("diagLine").title = rpcDiag || "";
-
-      renderHero();
-      renderPositions();
-      renderCharts();
-      countdown = LIVE_MS / 1000;
-      if (manual) toast(S.mode === "live" ? "새로고침 완료" : (S.mode === "stale" ? "지연 상태 유지" : "스냅샷 표시 중"));
-    } finally {
-      busy = false;
-      $("refreshBtn").classList.remove("spin");
+      } catch (e) { /* 다음 소스 */ }
     }
   }
 
-  function snapAge() {
-    if (!S.snapshot?.generated_at) return "—";
-    return Math.max(0, Math.round((Date.now() / 1000 - S.snapshot.generated_at) / 60));
-  }
-
-  /** RPC 응답 전·불가 시에도 봇 스냅샷으로 바로 화면을 채운다 */
-  function applySnapshot() {
-    if (!S.snapshot || S.mode === "live" || S.mode === "stale") return false;
-    if (!(S.snapshot.sol || S.snapshot.tokens)) return false;
-    S.sol = Number(S.snapshot.sol || 0);
-    S.usdc = Number(S.snapshot.usdc || 0);
-    S.solHistory = (S.snapshot.sol_history || []).slice();
-    S.tokens = (S.snapshot.tokens || []).map((t) => ({ mint: t.mint, amount: t.amount, decimals: t.decimals, account: t.account }));
-    if (!(S.prices[SOL_MINT] && S.prices[SOL_MINT].usd) && S.snapshot.sol_usd) {
-      S.prices[SOL_MINT] = { usd: S.snapshot.sol_usd, source: "snapshot", change24: null };
-    }
-    for (const t of (S.snapshot.tokens || [])) {
-      if (!S.prices[t.mint] && t.usd_price) {
-        S.prices[t.mint] = { usd: t.usd_price, symbol: t.symbol, source: "snapshot", change24: t.change24 ?? null };
-      }
-    }
-    S.solUsd = S.prices[SOL_MINT]?.usd ?? null;
-    S.mode = "snapshot";
-    setStatus("", "봇 스냅샷 · " + snapAge() + "분 전");
-    return true;
-  }
-
-  async function refreshStatic(manual = false) {
-    try {
-      await loadStatic();
-      S.lastStatic = Date.now();
-      if (manual) toast("전략 데이터 갱신");
-    } catch (e) {
-      console.warn("정적 데이터 실패", e.message);
-    }
-  }
-
-  /* ===================== 초기화 ===================== */
-  function initHeader() {
-    $("walletLink").textContent = WALLET.slice(0, 6) + "…" + WALLET.slice(-6);
-    $("walletLink").href = "https://solscan.io/account/" + WALLET;
-    $("walletLink").title = WALLET;
-  }
-
-  async function boot() {
-    initHeader();
-    initCharts();
-    initCurrency();
-    setStatus("", "연결 중…");
-    await Promise.all([refreshStatic(), refreshLive()]);
-    setInterval(() => refreshLive(false), LIVE_MS);
-    setInterval(() => refreshStatic(false), STATIC_MS);
-    setInterval(() => {
-      const s = Math.max(0, countdown - 1);
-      countdown = s;
-      if (S.mode === "live" && !busy) $("statusText").textContent = `실시간 · ${s}초 후 갱신`;
-    }, 1000);
-    $("refreshBtn").addEventListener("click", async () => { await refreshStatic(true); refreshLive(true); });
-  }
-
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible" && S.lastLive && Date.now() - S.lastLive > LIVE_MS) {
-      refreshLive(false);
-    }
+  /* ---------- boot ---------- */
+  document.getElementById("curToggle").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-cur]");
+    if (b) setCur(b.dataset.cur);
   });
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
-  else boot();
+  async function hardRefresh() {
+    const btn = $("refreshBtn");
+    btn.classList.add("spin");
+    try { await loadAll(); } catch (e) { console.warn(e); }
+    btn.classList.remove("spin");
+  }
+  $("refreshBtn").addEventListener("click", hardRefresh);
+
+  loadAll().catch((e) => {
+    $("statusText").innerHTML = "<b>오류</b> · 스냅샷 없음";
+    $("dot").className = "dot halt";
+    console.warn(e);
+  }).then(() => {
+    if (S.snap && S.cur !== "USD") setCur(S.cur);
+    refreshFx();
+  });
+
+  setInterval(() => {
+    loadAll().catch(() => {});
+  }, 60000);
+  setInterval(() => { if (S.snap) renderNextScan(); }, 30000);
 })();
 </script>
 </body>
