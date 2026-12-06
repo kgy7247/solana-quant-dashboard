@@ -245,7 +245,7 @@
         <span class="pill mute" id="marginPill">—</span>
         <span class="pill mute" id="posModePill">—</span>
       </div>
-      <div class="subtxt" style="margin-top:6px;font-size:10.5px;color:var(--muted-2)">
+      <div class="subtxt" id="floorNote" style="margin-top:6px;font-size:10.5px;color:var(--muted-2)">
         평가자산이 $95.00 아래로 가면 보유 포지션을 전량 청산하고 자동 정지합니다.
       </div>
     </div>
@@ -468,6 +468,8 @@
     $("gaugeFill").style.width = w.toFixed(1) + "%";
     $("gaugeLo").textContent = money(sf.floor_usd, 0);
     $("gaugeHi").textContent = "원금 " + money(sf.principal_usd, 0);
+    $("floorNote").textContent = "평가자산이 " + money(sf.floor_usd, 2) +
+      " 아래로 가면 보유 포지션을 전량 청산하고 자동 정지합니다.";
 
     $("marginPill").textContent = (a.margin_mode || "CROSSED") + " 마진";
     $("posModePill").textContent = (a.position_mode || "one-way") + " 포지션";
