@@ -554,7 +554,7 @@
     wsSyms = key;
     if (ws) { ws.onclose = null; ws.close(); }
     const streams = key.split(",").map((x) => x.toLowerCase() + "@markPrice@1s").join("/");
-    try { ws = new WebSocket("wss://fstream.binance.com/stream?streams=" + streams); } catch (e) { return; }
+    try { ws = new WebSocket("wss://fstream.binance.com/market/stream?streams=" + streams); } catch (e) { return; }
     ws.onmessage = (ev) => {
       try {
         const d = JSON.parse(ev.data).data;
