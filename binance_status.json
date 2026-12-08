@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "generated_at": "2026-12-09T00:45:04+09:00",
- "generated_at_ms": 1796744704702,
+ "generated_at": "2026-12-09T00:51:55+09:00",
+ "generated_at_ms": 1796745115103,
  "source": "hub.celldc.top/apps/binance-quant-bot/bot/status",
  "bot": {
   "state": "RUNNING",
@@ -9,17 +9,17 @@
   "paused": false,
   "halt_reason": null,
   "halted_at": null,
-  "now_kst": "2026-12-09 00:45:04 KST",
-  "uptime_sec": 15,
+  "now_kst": "2026-12-09 00:51:54 KST",
+  "uptime_sec": 13,
   "dry_run": false
  },
  "account": {
-  "equity_usdc": 128.8047,
+  "equity_usdc": 128.802,
   "wallet_usdc": 128.82426101,
-  "available_usdc": 128.79849867,
+  "available_usdc": 128.79849943,
   "unrealized_usdc": 0.0,
   "gross_notional": 0.0,
-  "gross_cap_usd": 257.61,
+  "gross_cap_usd": 257.6,
   "gross_pct": 0.0,
   "leverage": 2,
   "margin_mode": "CROSSED",
@@ -28,17 +28,17 @@
  "safety": {
   "floor_usd": 95.0,
   "principal_usd": 128.85,
-  "equity_usdc": 128.8047,
-  "pnl_usd": -0.0453,
+  "equity_usdc": 128.802,
+  "pnl_usd": -0.048,
   "pnl_pct": -0.04,
-  "buffer_usd": 33.8047,
+  "buffer_usd": 33.802,
   "buffer_pct": 26.24,
   "floor_drawdown_pct": -26.24,
   "to_floor_from_principal_pct": -26.27
  },
  "strategy": {
   "name": "S1-B 2x",
-  "text": "S1-B 2x (4h Donchian40 breakout + BB squeeze 40%/120, stop 2ATR, trail 3ATR, risk 0.85%, gross cap 2x)",
+  "text": "S1-B 2x (4h Donchian40 breakout + BB squeeze 40%/120, stop 2ATR, trail 3ATR on 4h close, risk 0.85%, gross cap 2x)",
   "params": {
    "interval": "4h",
    "symbols": [
@@ -77,21 +77,21 @@
  },
  "positions": [],
  "scan": {
-  "ts_ms": 1796744692045,
-  "ts_kst": "2026-12-09 00:44:52 KST",
+  "ts_ms": 1796745104404,
+  "ts_kst": "2026-12-09 00:51:44 KST",
   "reason": "startup",
   "bar_open_ms": 1796716800000,
   "bar_open_kst": "2026-12-08 17:00:00 KST",
   "next_bar_close_ms": 1796745600000,
   "next_bar_close_kst": "2026-12-09 01:00:00 KST",
-  "duration_ms": 839,
+  "duration_ms": 967,
   "entries": [],
   "skipped": [],
   "gross_notional": 0.0,
   "symbols": [
    {
     "symbol": "ETHUSDC",
-    "price": 1414.51,
+    "price": 1412.44,
     "close": 1457.28,
     "atr_pct": 3.26,
     "high40": 1701.8,
@@ -107,7 +107,7 @@
    },
    {
     "symbol": "SOLUSDC",
-    "price": 58.71,
+    "price": 58.83,
     "close": 60.3,
     "atr_pct": 3.315,
     "high40": 73.93,
@@ -123,7 +123,7 @@
    },
    {
     "symbol": "XRPUSDC",
-    "price": 0.7843,
+    "price": 0.7849,
     "close": 0.7993,
     "atr_pct": 3.019,
     "high40": 0.9609,
@@ -139,7 +139,7 @@
    },
    {
     "symbol": "DOGEUSDC",
-    "price": 0.04802,
+    "price": 0.04806,
     "close": 0.04902,
     "atr_pct": 3.27,
     "high40": 0.06026,
@@ -155,7 +155,7 @@
    },
    {
     "symbol": "AVAXUSDC",
-    "price": 5.649,
+    "price": 5.648,
     "close": 5.781,
     "atr_pct": 3.048,
     "high40": 6.65,
@@ -171,7 +171,7 @@
    },
    {
     "symbol": "NEARUSDC",
-    "price": 2.895,
+    "price": 2.908,
     "close": 2.973,
     "atr_pct": 4.715,
     "high40": 3.552,
@@ -187,7 +187,7 @@
    },
    {
     "symbol": "SUIUSDC",
-    "price": 0.5838,
+    "price": 0.5851,
     "close": 0.5982,
     "atr_pct": 3.346,
     "high40": 0.6892,
@@ -207,6 +207,17 @@
  "trades_count": 0,
  "realized_pnl": 0.0,
  "recent_scans": [
+  {
+   "ts_ms": 1796745104404,
+   "ts_kst": "2026-12-09 00:51:44 KST",
+   "reason": "startup",
+   "bar": "2026-12-08 17:00:00 KST",
+   "equity": 128.7983,
+   "signals": [],
+   "entries": [],
+   "skipped": [],
+   "halted": false
+  },
   {
    "ts_ms": 1796744692045,
    "ts_kst": "2026-12-09 00:44:52 KST",
@@ -323,17 +334,6 @@
    "reason": "bar_close",
    "bar": "2026-12-07 13:00:00 KST",
    "equity": 128.7847,
-   "signals": [],
-   "entries": [],
-   "skipped": [],
-   "halted": false
-  },
-  {
-   "ts_ms": 1796616030226,
-   "ts_kst": "2026-12-07 13:00:30 KST",
-   "reason": "bar_close",
-   "bar": "2026-12-07 09:00:00 KST",
-   "equity": 128.804,
    "signals": [],
    "entries": [],
    "skipped": [],
