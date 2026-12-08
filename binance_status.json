@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "generated_at": "2026-12-08T21:13:46+09:00",
- "generated_at_ms": 1796732026313,
+ "generated_at": "2026-12-09T00:44:54+09:00",
+ "generated_at_ms": 1796744694913,
  "source": "hub.celldc.top/apps/binance-quant-bot/bot/status",
  "bot": {
   "state": "RUNNING",
@@ -9,17 +9,17 @@
   "paused": false,
   "halt_reason": null,
   "halted_at": null,
-  "now_kst": "2026-12-08 21:13:46 KST",
-  "uptime_sec": 76846,
+  "now_kst": "2026-12-09 00:44:54 KST",
+  "uptime_sec": 5,
   "dry_run": false
  },
  "account": {
-  "equity_usdc": 128.8054,
+  "equity_usdc": 128.7853,
   "wallet_usdc": 128.82426101,
-  "available_usdc": 128.79849882,
+  "available_usdc": 128.79849866,
   "unrealized_usdc": 0.0,
   "gross_notional": 0.0,
-  "gross_cap_usd": 257.61,
+  "gross_cap_usd": 257.57,
   "gross_pct": 0.0,
   "leverage": 2,
   "margin_mode": "CROSSED",
@@ -28,17 +28,17 @@
  "safety": {
   "floor_usd": 95.0,
   "principal_usd": 128.85,
-  "equity_usdc": 128.8054,
-  "pnl_usd": -0.0446,
-  "pnl_pct": -0.03,
-  "buffer_usd": 33.8054,
-  "buffer_pct": 26.25,
-  "floor_drawdown_pct": -26.25,
+  "equity_usdc": 128.7853,
+  "pnl_usd": -0.0647,
+  "pnl_pct": -0.05,
+  "buffer_usd": 33.7853,
+  "buffer_pct": 26.23,
+  "floor_drawdown_pct": -26.23,
   "to_floor_from_principal_pct": -26.27
  },
  "strategy": {
   "name": "S1-B 2x",
-  "text": "S1-B 2x (4h Donchian40 breakout + BB squeeze 20%/120, stop 2ATR, trail 3ATR, risk 1.5%, gross cap 2x)",
+  "text": "S1-B 2x (4h Donchian40 breakout + BB squeeze 40%/120, stop 2ATR, trail 3ATR, risk 0.85%, gross cap 2x)",
   "params": {
    "interval": "4h",
    "symbols": [
@@ -53,8 +53,8 @@
    "nBreak": 40,
    "bbLen": 20,
    "volLookback": 120,
-   "volPct": 0.2,
-   "riskFrac": 0.015,
+   "volPct": 0.4,
+   "riskFrac": 0.0085,
    "stopMult": 2,
    "trailMult": 3,
    "maxLev": 2,
@@ -67,31 +67,31 @@
   "badges": [
    "S1-B 2x",
    "4h Donchian 40",
-   "BB 압축 ≤20%",
+   "BB 압축 ≤40%",
    "손절 2×ATR",
    "트레일 3×ATR",
-   "리스크 1.5%",
+   "리스크 0.9%",
    "최대노출 2.0x",
    "CROSSED 2x"
   ]
  },
  "positions": [],
  "scan": {
-  "ts_ms": 1796731225209,
-  "ts_kst": "2026-12-08 21:00:25 KST",
-  "reason": "bar_close",
+  "ts_ms": 1796744692045,
+  "ts_kst": "2026-12-09 00:44:52 KST",
+  "reason": "startup",
   "bar_open_ms": 1796716800000,
   "bar_open_kst": "2026-12-08 17:00:00 KST",
   "next_bar_close_ms": 1796745600000,
   "next_bar_close_kst": "2026-12-09 01:00:00 KST",
-  "duration_ms": 910,
+  "duration_ms": 839,
   "entries": [],
   "skipped": [],
   "gross_notional": 0.0,
   "symbols": [
    {
     "symbol": "ETHUSDC",
-    "price": 1455.05,
+    "price": 1414.51,
     "close": 1457.28,
     "atr_pct": 3.26,
     "high40": 1701.8,
@@ -107,7 +107,7 @@
    },
    {
     "symbol": "SOLUSDC",
-    "price": 60.21,
+    "price": 58.71,
     "close": 60.3,
     "atr_pct": 3.315,
     "high40": 73.93,
@@ -123,7 +123,7 @@
    },
    {
     "symbol": "XRPUSDC",
-    "price": 0.7979,
+    "price": 0.7843,
     "close": 0.7993,
     "atr_pct": 3.019,
     "high40": 0.9609,
@@ -139,7 +139,7 @@
    },
    {
     "symbol": "DOGEUSDC",
-    "price": 0.04895,
+    "price": 0.04802,
     "close": 0.04902,
     "atr_pct": 3.27,
     "high40": 0.06026,
@@ -155,7 +155,7 @@
    },
    {
     "symbol": "AVAXUSDC",
-    "price": 5.777,
+    "price": 5.649,
     "close": 5.781,
     "atr_pct": 3.048,
     "high40": 6.65,
@@ -171,7 +171,7 @@
    },
    {
     "symbol": "NEARUSDC",
-    "price": 2.974,
+    "price": 2.895,
     "close": 2.973,
     "atr_pct": 4.715,
     "high40": 3.552,
@@ -180,14 +180,14 @@
     "dist_to_low_pct": 19.11,
     "bbw_gate_pct": 30.8,
     "bbw_now_pct": 34.2,
-    "squeeze": false,
+    "squeeze": true,
     "signal": 0,
     "why": "no_breakout",
     "has_position": false
    },
    {
     "symbol": "SUIUSDC",
-    "price": 0.5969,
+    "price": 0.5838,
     "close": 0.5982,
     "atr_pct": 3.346,
     "high40": 0.6892,
@@ -207,6 +207,17 @@
  "trades_count": 0,
  "realized_pnl": 0.0,
  "recent_scans": [
+  {
+   "ts_ms": 1796744692045,
+   "ts_kst": "2026-12-09 00:44:52 KST",
+   "reason": "startup",
+   "bar": "2026-12-08 17:00:00 KST",
+   "equity": 128.814,
+   "signals": [],
+   "entries": [],
+   "skipped": [],
+   "halted": false
+  },
   {
    "ts_ms": 1796731225209,
    "ts_kst": "2026-12-08 21:00:25 KST",
@@ -323,17 +334,6 @@
    "reason": "bar_close",
    "bar": "2026-12-07 09:00:00 KST",
    "equity": 128.804,
-   "signals": [],
-   "entries": [],
-   "skipped": [],
-   "halted": false
-  },
-  {
-   "ts_ms": 1796601640015,
-   "ts_kst": "2026-12-07 09:00:40 KST",
-   "reason": "bar_close",
-   "bar": "2026-12-07 05:00:00 KST",
-   "equity": 128.8125,
    "signals": [],
    "entries": [],
    "skipped": [],
