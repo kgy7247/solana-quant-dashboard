@@ -541,6 +541,34 @@
     $("stratText").textContent = st.text || "";
   }
 
+  /* ---------- live price (Binance USDⓈ-M 공개 markPrice WS, 키 불필요) ---------- */
+  S.live = {}; S.liveTs = 0;
+  const liveOn = () => Date.now() - S.liveTs < 15000;
+  const livePx = (sym) => (liveOn() && isFinite(S.live[sym])) ? S.live[sym] : null;
+  let wsSyms = "", ws = null, wsRetry = 0, liveTimer = null;
+  function liveConnect() {
+    const syms = ((S.snap && S.snap.scan && S.snap.scan.symbols) || []).map((x) => x.symbol)
+      .concat(((S.snap && S.snap.positions) || []).map((x) => x.symbol));
+    const key = Array.from(new Set(syms)).sort().join(",");
+    if (!key || (key === wsSyms && ws && ws.readyState <= 1)) return;
+    wsSyms = key;
+    if (ws) { ws.onclose = null; ws.close(); }
+    const streams = key.split(",").map((x) => x.toLowerCase() + "@markPrice@1s").join("/");
+    try { ws = new WebSocket("wss://fstream.binance.com/stream?streams=" + streams); } catch (e) { return; }
+    ws.onmessage = (ev) => {
+      try {
+        const d = JSON.parse(ev.data).data;
+        if (d && d.s && d.p) { S.live[d.s] = +d.p; S.liveTs = Date.now(); wsRetry = 0; }
+      } catch (e) { /* ignore */ }
+      if (!liveTimer) liveTimer = setTimeout(() => { liveTimer = null; if (S.snap) { renderScan(); renderPositions(); } }, 1000);
+    };
+    ws.onclose = () => {
+      ws = null;
+      setTimeout(() => { wsSyms = ""; liveConnect(); }, Math.min(60000, 2000 * Math.pow(2, wsRetry++)));
+    };
+  }
+  setInterval(() => { if (S.snap && !liveOn()) { renderScan(); renderPositions(); } }, 15000);
+
   /* ---------- positions ---------- */
   function renderPositions() {
     const list = S.snap.positions || [];
@@ -551,7 +579,15 @@
         "<span>7종목 모두 진입 조건(40봉 돌파 + BB 압축)을 기다리고 있습니다.</span></div>";
       return;
     }
-    const cards = list.map((p) => {
+    const cards = list.map((p0) => {
+      const lp = livePx(p0.symbol), p = Object.assign({}, p0);
+      if (lp != null) {
+        const sgn = p.dir === "SHORT" ? -1 : 1;
+        p.mark = lp;
+        if (isFinite(p.entry) && isFinite(p.qty)) p.upnl = (lp - p.entry) * Math.abs(p.qty) * sgn;
+        if (isFinite(p.qty)) p.notional = Math.abs(p.qty) * lp;
+        if (isFinite(p.stop)) p.dist_to_stop_pct = sgn * (lp - p.stop) / lp * 100;
+      }
       const dirCls = p.dir === "LONG" ? "g" : "r";
       return "<div class='poscard'>" +
         "<div class='row'><b style='font-size:14px'>" + esc(short(p.symbol)) + "</b>" +
@@ -563,7 +599,7 @@
         "<div><span>수량</span><b>" + nf(p.qty, 4) + "</b></div>" +
         "<div><span>명목</span><b>" + money(p.notional, 2) + "</b></div>" +
         "<div><span>진입가</span><b>" + px(p.entry) + "</b></div>" +
-        "<div><span>현재 마크가</span><b>" + px(p.mark) + "</b></div>" +
+        "<div><span>현재 마크가" + (lp != null ? " ●" : "") + "</span><b>" + px(p.mark) + "</b></div>" +
         "<div><span>손절/트레일</span><b class='down'>" + px(p.stop) + "</b></div>" +
         "<div><span>손절까지</span><b>" + nf(p.dist_to_stop_pct, 2) + "%</b></div>" +
         "</div>" + (p.opened_at_kst ? "<div class='flag' style='margin-top:7px'>진입 " + esc(p.opened_at_kst) + "</div>" : "") +
@@ -575,7 +611,7 @@
   /* ---------- scan ---------- */
   function renderScan() {
     const sc = S.snap.scan || {};
-    const syms = sc.symbols || [];
+    let syms = sc.symbols || [];
     $("scanHint").textContent = "4시간 확정봉 기준";
     $("lastScanPill").textContent = "마지막 스캔 " + (sc.ts_kst ? sc.ts_kst.replace(" KST", "") : "—");
 
@@ -584,6 +620,14 @@
     $("gateTxt").textContent = gatePct; $("gateTxt2").textContent = gatePct;
 
     // 신호까지 거리 요약: 40봉 고가/저가 돌파까지 남은 % (가까운 순)
+    syms = syms.map((s0) => {
+      const lp = livePx(s0.symbol);
+      if (lp == null) return s0;
+      const s = Object.assign({}, s0, { price: lp });
+      if (s.high40) s.dist_to_high_pct = (lp / s.high40 - 1) * 100;
+      if (s.low40) s.dist_to_low_pct = (lp / s.low40 - 1) * 100;
+      return s;
+    });
     const near = syms.map((s) => {
       const up = s.dist_to_high_pct == null ? null : -s.dist_to_high_pct;
       const dn = s.dist_to_low_pct;
@@ -595,7 +639,8 @@
       "<span style='white-space:nowrap'>" + esc(short(n.s.symbol)) + " " + n.dir + " " +
       (n.d <= 0 ? "돌파" : nf(n.d, 1) + "%") +
       (n.s.squeeze ? " <b style='color:#0ECB81'>압축✓</b>" : "") + "</span>").join(" · ") +
-      "<br><span style='color:var(--muted-2)'>진입 = 돌파 + 압축✓ 동시 충족</span>" : "";
+      "<br><span style='color:var(--muted-2)'>" + (liveOn() ? "<b style='color:#0ECB81'>● 실시간</b> 현재가 기준 · " : "스냅샷 기준 · ") +
+      "진입 = 4h 종가 돌파 + 압축✓ 동시 충족</span>" : "";
 
     const grid = syms.map((s) => {
       const gate = s.bbw_gate_pct;
@@ -694,6 +739,7 @@
     renderTrades();
     renderScanLog();
     renderFooter();
+    liveConnect();
   }
 
   /* ---------- currency ---------- */
