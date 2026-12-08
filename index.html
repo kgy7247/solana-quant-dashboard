@@ -542,7 +542,7 @@
   }
 
   /* ---------- live price (Binance USDⓈ-M 공개 markPrice WS, 키 불필요) ---------- */
-  S.live = {}; S.liveTs = 0;
+  S.live = {}; S.liveTs = 0; S.liveSrc = ""; S.liveErr = "";
   const liveOn = () => Date.now() - S.liveTs < 15000;
   const livePx = (sym) => (liveOn() && isFinite(S.live[sym])) ? S.live[sym] : null;
   let wsSyms = "", ws = null, wsRetry = 0, liveTimer = null;
@@ -558,15 +558,43 @@
     ws.onmessage = (ev) => {
       try {
         const d = JSON.parse(ev.data).data;
-        if (d && d.s && d.p) { S.live[d.s] = +d.p; S.liveTs = Date.now(); wsRetry = 0; }
+        if (d && d.s && d.p) { S.live[d.s] = +d.p; S.liveTs = Date.now(); S.wsTs = Date.now(); S.liveSrc = "WS"; wsRetry = 0; }
       } catch (e) { /* ignore */ }
       if (!liveTimer) liveTimer = setTimeout(() => { liveTimer = null; if (S.snap) { renderScan(); renderPositions(); } }, 1000);
     };
-    ws.onclose = () => {
+    ws.onerror = () => { S.liveErr = "WS 오류"; };
+    ws.onclose = (ev) => {
+      S.liveErr = "WS 끊김(" + ev.code + ")";
       ws = null;
       setTimeout(() => { wsSyms = ""; liveConnect(); }, Math.min(60000, 2000 * Math.pow(2, wsRetry++)));
     };
   }
+  // REST 폴백: WS가 8초 넘게 무소식이면 3초마다 폴링 (선물 markPrice → 현물 시세 순)
+  async function restPoll() {
+    if (!S.snap || Date.now() - (S.wsTs || 0) < 8000) return;
+    const syms = wsSyms ? wsSyms.split(",") : [];
+    if (!syms.length) return;
+    const srcs = [
+      ["REST 선물", "https://fapi.binance.com/fapi/v1/premiumIndex", (j) => j.map((x) => [x.symbol, x.markPrice])],
+      ["REST 현물", "https://data-api.binance.vision/api/v3/ticker/price?symbols=" + encodeURIComponent(JSON.stringify(syms)),
+        (j) => j.map((x) => [x.symbol, x.price])]
+    ];
+    const errs = [];
+    for (const [name, url, pick] of srcs) {
+      try {
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) { errs.push(name + " " + res.status); continue; }
+        let n = 0;
+        for (const [sym, v] of pick(await res.json())) if (syms.includes(sym) && isFinite(+v)) { S.live[sym] = +v; n++; }
+        if (!n) { errs.push(name + " 0건"); continue; }
+        S.liveTs = Date.now(); S.liveSrc = name;
+        renderScan(); renderPositions();
+        return;
+      } catch (e) { errs.push(name + " 차단"); }
+    }
+    S.liveErr = [S.liveErr].concat(errs).filter(Boolean).join(" · ");
+  }
+  setInterval(restPoll, 3000);
   setInterval(() => { if (S.snap && !liveOn()) { renderScan(); renderPositions(); } }, 15000);
 
   /* ---------- positions ---------- */
@@ -639,7 +667,8 @@
       "<span style='white-space:nowrap'>" + esc(short(n.s.symbol)) + " " + n.dir + " " +
       (n.d <= 0 ? "돌파" : nf(n.d, 1) + "%") +
       (n.s.squeeze ? " <b style='color:#0ECB81'>압축✓</b>" : "") + "</span>").join(" · ") +
-      "<br><span style='color:var(--muted-2)'>" + (liveOn() ? "<b style='color:#0ECB81'>● 실시간</b> 현재가 기준 · " : "스냅샷 기준 · ") +
+      "<br><span style='color:var(--muted-2)'>" + (liveOn() ? "<b style='color:#0ECB81'>● 실시간</b>(" + esc(S.liveSrc) + ") 현재가 기준 · " :
+        "스냅샷 기준" + (S.liveErr ? " <span style='opacity:.7'>[" + esc(S.liveErr) + "]</span>" : "") + " · ") +
       "진입 = 4h 종가 돌파 + 압축✓ 동시 충족</span>" : "";
 
     const grid = syms.map((s) => {
