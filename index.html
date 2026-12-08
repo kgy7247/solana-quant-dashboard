@@ -284,10 +284,11 @@
       <span class="pill mute" id="lastScanPill">마지막 스캔 —</span>
       <span class="pill y" id="nextScanPill">다음 스캔 —</span>
     </div>
+    <div class="subtxt" id="nearSig" style="margin-bottom:10px;font-size:11px;line-height:1.7"></div>
     <div class="symgrid" id="symGrid"></div>
     <div class="subtxt" style="margin-top:10px;font-size:10.5px;color:var(--muted-2);line-height:1.6">
       진입 조건: 4시간 확정봉 종가가 40봉 고가를 위로 돌파(롱) 또는 저가를 아래로 돌파(숏) <b>그리고</b>
-      직전 봉 볼린저밴드 폭이 최근 120봉 하위 20% 이하(압축)일 때만. 노란 선이 20% 기준선입니다.
+      직전 봉 볼린저밴드 폭이 최근 120봉 하위 <span id="gateTxt">20</span>% 이하(압축)일 때만. 노란 선이 <span id="gateTxt2">20</span>% 기준선입니다.
     </div>
   </div>
 
@@ -531,7 +532,10 @@
   /* ---------- strategy ---------- */
   function renderStrategy() {
     const st = S.snap.strategy || {};
-    $("badges").innerHTML = (st.badges || []).map((b, i) =>
+    const rf = (st.params || {}).riskFrac;
+    const badges = (st.badges || []).map((b) =>
+      rf != null && /^리스크 /.test(b) ? "리스크 " + +(rf * 100).toFixed(2) + "%" : b);
+    $("badges").innerHTML = badges.map((b, i) =>
       "<span class='badge" + (i === 0 ? "" : " dim") + "'>" + esc(b) + "</span>").join("");
     $("stratHint").textContent = st.name || "S1-B 2x";
     $("stratText").textContent = st.text || "";
@@ -575,6 +579,24 @@
     $("scanHint").textContent = "4시간 확정봉 기준";
     $("lastScanPill").textContent = "마지막 스캔 " + (sc.ts_kst ? sc.ts_kst.replace(" KST", "") : "—");
 
+    const vp = ((S.snap.strategy || {}).params || {}).volPct;
+    const gatePct = vp != null ? +(vp * 100).toFixed(1) : 20;
+    $("gateTxt").textContent = gatePct; $("gateTxt2").textContent = gatePct;
+
+    // 신호까지 거리 요약: 40봉 고가/저가 돌파까지 남은 % (가까운 순)
+    const near = syms.map((s) => {
+      const up = s.dist_to_high_pct == null ? null : -s.dist_to_high_pct;
+      const dn = s.dist_to_low_pct;
+      if (up == null && dn == null) return null;
+      const isUp = dn == null || (up != null && up <= dn);
+      return { s, d: isUp ? up : dn, dir: isUp ? "▲고가" : "▼저가" };
+    }).filter(Boolean).sort((a, b) => a.d - b.d);
+    $("nearSig").innerHTML = near.length ? "<b>신호까지 거리</b> · " + near.map((n) =>
+      "<span style='white-space:nowrap'>" + esc(short(n.s.symbol)) + " " + n.dir + " " +
+      (n.d <= 0 ? "돌파" : nf(n.d, 1) + "%") +
+      (n.s.squeeze ? " <b style='color:#0ECB81'>압축✓</b>" : "") + "</span>").join(" · ") +
+      "<br><span style='color:var(--muted-2)'>진입 = 돌파 + 압축✓ 동시 충족</span>" : "";
+
     const grid = syms.map((s) => {
       const gate = s.bbw_gate_pct;
       const pass = s.squeeze === true;
@@ -590,8 +612,8 @@
          badge === "r" ? "border-color:rgba(246,70,93,.4);color:#F6465D;background:rgba(246,70,93,.12)" : "") +
         "'>" + esc(txt) + "</span></div>" +
         "<div class='symprice'>" + px(s.price) + "<small>4h 종가 " + px(s.close) + "</small></div>" +
-        "<div class='bbw'><div class='bbw-bar'><i class='" + (pass ? "pass" : "") + "' style='width:" + w.toFixed(1) + "%'></i><u style='left:20%'></u></div>" +
-        "<div class='bbw-lbl'><b>BB폭 " + (gate === null || gate === undefined ? "—" : nf(gate, 1) + "%") + "</b><span>압축 기준 20%</span></div></div>" +
+        "<div class='bbw'><div class='bbw-bar'><i class='" + (pass ? "pass" : "") + "' style='width:" + w.toFixed(1) + "%'></i><u style='left:" + gatePct + "%'></u></div>" +
+        "<div class='bbw-lbl'><b>BB폭 " + (gate === null || gate === undefined ? "—" : nf(gate, 1) + "%") + "</b><span>압축 기준 " + gatePct + "%</span></div></div>" +
         "<div class='symfoot'><span>ATR " + nf(s.atr_pct, 2) + "%</span><span>40봉고가 " + nf(s.dist_to_high_pct, 1) + "%</span></div>" +
         "</div>";
     }).join("");
