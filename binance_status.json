@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "generated_at": "2026-12-14T01:15:48+09:00",
- "generated_at_ms": 1797178548041,
+ "generated_at": "2026-12-14T01:15:56+09:00",
+ "generated_at_ms": 1797178556880,
  "source": "hub.celldc.top/apps/binance-quant-bot/bot/status",
  "bot": {
   "state": "RUNNING",
@@ -9,14 +9,14 @@
   "paused": false,
   "halt_reason": null,
   "halted_at": null,
-  "now_kst": "2026-12-14 01:15:47 KST",
-  "uptime_sec": 31478,
+  "now_kst": "2026-12-14 01:15:56 KST",
+  "uptime_sec": 31487,
   "dry_run": false
  },
  "account": {
-  "equity_usdc": 128.8019,
+  "equity_usdc": 128.8014,
   "wallet_usdc": 128.82426101,
-  "available_usdc": 128.79849941,
+  "available_usdc": 128.79849931,
   "unrealized_usdc": 0.0,
   "gross_notional": 0.0,
   "gross_cap_usd": 257.6,
@@ -28,10 +28,10 @@
  "safety": {
   "floor_usd": 95.0,
   "principal_usd": 128.85,
-  "equity_usdc": 128.8019,
-  "pnl_usd": -0.0481,
+  "equity_usdc": 128.8014,
+  "pnl_usd": -0.0486,
   "pnl_pct": -0.04,
-  "buffer_usd": 33.8019,
+  "buffer_usd": 33.8014,
   "buffer_pct": 26.24,
   "floor_drawdown_pct": -26.24,
   "to_floor_from_principal_pct": -26.27
