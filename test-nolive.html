@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>BINANCE FUTURES · S1-B 2x Live</title>
+<meta name="description" content="바이낸스 USDⓈ-M 선물 봇 S1-B 2x 실시간 대시보드 — 평가자산·안전선·포지션·7종목 스캔" />
+<meta name="theme-color" content="#0a0a0f" />
+<style>
+  :root{
+    --bg:#0a0a0f;
+    --panel:rgba(255,255,255,.035);
+    --panel-2:rgba(255,255,255,.06);
+    --line:rgba(255,255,255,.08);
+    --line-2:rgba(255,255,255,.14);
+    --txt:#eceef4;
+    --muted:#8b90a4;
+    --muted-2:#5c6072;
+    --gold:#F0B90B;
+    --gold-soft:rgba(240,185,11,.14);
+    --up:#0ECB81;
+    --down:#F6465D;
+    --warn:#FFB020;
+    --radius:18px;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);color:var(--txt);font-size:14px;line-height:1.5;
+    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+    -webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden;
+  }
+  .glow{position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:
+      radial-gradient(900px 480px at 8% -10%, rgba(240,185,11,.16), transparent 62%),
+      radial-gradient(760px 460px at 96% 0%, rgba(14,203,129,.10), transparent 60%),
+      radial-gradient(700px 520px at 50% 112%, rgba(240,185,11,.05), transparent 62%);
+  }
+  .glow:after{content:"";position:absolute;inset:0;opacity:.35;
+    background-image:linear-gradient(rgba(255,255,255,.02) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(255,255,255,.02) 1px,transparent 1px);
+    background-size:56px 56px;
+    mask-image:radial-gradient(circle at 50% 0%,#000 0%,transparent 78%);
+    -webkit-mask-image:radial-gradient(circle at 50% 0%,#000 0%,transparent 78%);}
+  .wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:18px 14px 64px}
+  @media(min-width:760px){.wrap{padding:24px 22px 72px}}
+
+  /* header */
+  header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+  .logo{width:40px;height:40px;border-radius:13px;flex:0 0 auto;display:grid;place-items:center;
+    background:linear-gradient(135deg,#F0B90B,#F8D33A);color:#151004;font-weight:900;font-size:17px;
+    box-shadow:0 6px 22px rgba(240,185,11,.28)}
+  .brand h1{margin:0;font-size:16px;letter-spacing:.11em;font-weight:800}
+  .brand h1 em{font-style:normal;background:linear-gradient(90deg,#F0B90B,#0ECB81);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .brand .sub{margin:3px 0 0;color:var(--muted);font-size:11.5px}
+  .brand .sub a{color:var(--muted);text-decoration:none;border-bottom:1px dotted var(--muted-2)}
+  .brand .sub a:hover{color:var(--txt)}
+  .head-right{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+  .seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:2px;gap:2px}
+  .seg button{border:0;background:transparent;color:var(--muted);font-size:11.5px;font-weight:700;
+    padding:6px 10px;border-radius:9px;cursor:pointer;letter-spacing:.04em;font-family:inherit}
+  .seg button.on{background:var(--panel-2);color:var(--txt);box-shadow:0 1px 6px rgba(0,0,0,.3)}
+  .status{display:flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;
+    background:var(--panel);border:1px solid var(--line);font-size:11.5px;color:var(--muted);white-space:nowrap}
+  .status b{color:var(--txt);font-weight:700;letter-spacing:.06em;font-size:11px}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--muted-2);flex:0 0 auto}
+  .dot.live{background:var(--up);animation:pulse 2s infinite}
+  .dot.pause{background:var(--warn)}
+  .dot.halt{background:var(--down);animation:pulse 2s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(14,203,129,.45)}70%{box-shadow:0 0 0 9px rgba(14,203,129,0)}100%{box-shadow:0 0 0 0 rgba(14,203,129,0)}}
+  .dot.halt{animation-name:pulseRed}
+  @keyframes pulseRed{0%{box-shadow:0 0 0 0 rgba(246,70,93,.45)}70%{box-shadow:0 0 0 9px rgba(246,70,93,0)}100%{box-shadow:0 0 0 0 rgba(246,70,93,0)}}
+  .icon-btn{width:34px;height:34px;border-radius:11px;border:1px solid var(--line);background:var(--panel);
+    color:var(--txt);cursor:pointer;display:grid;place-items:center;font-size:15px;transition:.18s}
+  .icon-btn:hover{background:var(--panel-2)}
+  .icon-btn.spin svg{animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* cards */
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px;position:relative;overflow:hidden;backdrop-filter:blur(6px)}
+  .card+.card{margin-top:12px}
+  .grid{display:grid;gap:12px}
+  .grid.hero{grid-template-columns:1fr}
+  @media(min-width:820px){.grid.hero{grid-template-columns:1.45fr 1fr 1fr}}
+  .label{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.11em;font-weight:700}
+  .label .h{color:var(--muted-2);text-transform:none;letter-spacing:0;font-weight:500}
+  .big{font-size:32px;font-weight:800;letter-spacing:-.02em;line-height:1.15;margin:6px 0 2px;
+    font-variant-numeric:tabular-nums}
+  .big small{font-size:14px;font-weight:600;color:var(--muted);margin-left:4px;letter-spacing:0}
+  .v{font-size:21px;font-weight:750;letter-spacing:-.01em;font-variant-numeric:tabular-nums;margin:3px 0}
+  .v small{font-size:12px;color:var(--muted);font-weight:600;margin-left:3px}
+  .subtxt{color:var(--muted);font-size:11.5px;font-variant-numeric:tabular-nums}
+  .mono{font-family:var(--mono)}
+  .up{color:var(--up)} .down{color:var(--down)} .warn{color:var(--warn)}
+  .row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:11px;
+    font-weight:700;background:var(--panel-2);border:1px solid var(--line);color:var(--txt);
+    font-variant-numeric:tabular-nums;white-space:nowrap}
+  .pill.flat{background:transparent;color:var(--muted)}
+  .pill.g{background:rgba(14,203,129,.13);border-color:rgba(14,203,129,.3);color:var(--up)}
+  .pill.r{background:rgba(246,70,93,.12);border-color:rgba(246,70,93,.3);color:var(--down)}
+  .pill.y{background:rgba(240,185,11,.13);border-color:rgba(240,185,11,.32);color:var(--gold)}
+  .pill.mute{background:transparent;border-color:var(--line);color:var(--muted)}
+  .divider{height:1px;background:var(--line);margin:12px 0}
+  h2{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:13px;letter-spacing:.1em;
+    text-transform:uppercase;font-weight:800;color:var(--txt)}
+  h2 .bar{width:3px;height:13px;border-radius:2px;background:linear-gradient(180deg,var(--gold),#0ECB81)}
+  h2 .hint{margin-left:auto;font-size:10.5px;letter-spacing:0;text-transform:none;color:var(--muted-2);font-weight:600}
+
+  /* sparkline */
+  .spark{width:100%;height:66px;display:block;margin:2px -2px 0}
+  .spark text{font-size:9px;fill:var(--muted-2);font-family:var(--mono)}
+
+  /* gauge */
+  .gauge{margin:10px 0 6px}
+  .gauge-track{position:relative;height:10px;border-radius:6px;background:rgba(255,255,255,.06);overflow:hidden}
+  .gauge-fill{position:absolute;left:0;top:0;bottom:0;border-radius:6px;
+    background:linear-gradient(90deg,rgba(246,70,93,.85),rgba(240,185,11,.85) 22%,rgba(14,203,129,.9));transition:width .6s}
+  .gauge-track .floor{position:absolute;left:0;top:-3px;bottom:-3px;width:2px;background:var(--down);opacity:.9}
+  .gauge-lbl{display:flex;justify-content:space-between;margin-top:5px;font-size:10px;color:var(--muted-2);font-family:var(--mono)}
+
+  /* badges */
+  .badges{display:flex;flex-wrap:wrap;gap:6px}
+  .badge{font-size:11px;font-weight:700;padding:4px 9px;border-radius:8px;
+    background:var(--gold-soft);border:1px solid rgba(240,185,11,.24);color:#f3cf5a;white-space:nowrap}
+  .badge.dim{background:var(--panel-2);border-color:var(--line);color:var(--muted)}
+
+  /* symbol grid */
+  .symgrid{display:grid;gap:9px;grid-template-columns:1fr}
+  @media(min-width:560px){.symgrid{grid-template-columns:1fr 1fr}}
+  @media(min-width:980px){.symgrid{grid-template-columns:repeat(4,1fr)}}
+  .sym{background:rgba(255,255,255,.026);border:1px solid var(--line);border-radius:13px;padding:10px 11px}
+  .sym.pos{border-color:rgba(240,185,11,.4);background:rgba(240,185,11,.06)}
+  .symhead{display:flex;align-items:center;gap:6px}
+  .symhead b{font-size:12.5px;letter-spacing:.05em}
+  .symhead .tk{font-size:9.5px;color:var(--muted-2);font-family:var(--mono)}
+  .symhead .badge{margin-left:auto;font-size:10px;padding:2px 7px}
+  .symprice{margin:7px 0 2px;font-size:15px;font-weight:750;font-variant-numeric:tabular-nums}
+  .symprice small{font-size:10px;color:var(--muted-2);font-weight:500;margin-left:4px}
+  .bbw{margin-top:8px}
+  .bbw-bar{position:relative;height:6px;border-radius:4px;background:rgba(255,255,255,.06);overflow:hidden}
+  .bbw-bar i{position:absolute;inset:0 auto 0 0;border-radius:4px;background:linear-gradient(90deg,#4b5162,#8b90a4)}
+  .bbw-bar i.pass{background:linear-gradient(90deg,#0ECB81,#14F195)}
+  .bbw-bar u{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--gold);opacity:.95}
+  .bbw-lbl{display:flex;justify-content:space-between;margin-top:4px;font-size:9.5px;color:var(--muted-2);font-family:var(--mono)}
+  .bbw-lbl b{color:var(--muted);font-weight:600}
+  .symfoot{display:flex;justify-content:space-between;gap:6px;margin-top:6px;font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .flag{font-size:9.5px;color:var(--muted-2)}
+
+  /* tables */
+  .tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px}
+  table{width:100%;border-collapse:collapse;font-size:12px;min-width:560px}
+  th{text-align:left;font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted-2);
+    font-weight:700;padding:0 9px 8px;white-space:nowrap;border-bottom:1px solid var(--line)}
+  td{padding:9px;border-bottom:1px solid rgba(255,255,255,.045);font-variant-numeric:tabular-nums;white-space:nowrap}
+  tr:last-child td{border-bottom:0}
+  td.r,th.r{text-align:right}
+  .empty{padding:26px 8px;text-align:center;color:var(--muted)}
+  .empty b{display:block;color:var(--txt);font-size:15px;margin-bottom:4px;letter-spacing:.01em}
+  .empty span{font-size:11.5px;color:var(--muted-2)}
+
+  /* position cards (mobile) */
+  .poscard{border:1px solid var(--line);border-radius:13px;padding:12px;background:rgba(240,185,11,.05)}
+  .poscard+.poscard{margin-top:9px}
+  .posgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;margin-top:8px}
+  .posgrid div span{display:block;font-size:9.5px;color:var(--muted-2);letter-spacing:.06em;text-transform:uppercase}
+  .posgrid div b{font-size:12.5px;font-variant-numeric:tabular-nums}
+
+  /* scan log */
+  .scanlog{list-style:none;margin:0;padding:0}
+  .scanlog li{display:flex;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.045);font-size:11.5px}
+  .scanlog li:last-child{border-bottom:0}
+  .scanlog .t{font-family:var(--mono);color:var(--muted-2);font-size:10.5px;flex:0 0 auto;min-width:112px}
+  .scanlog .r{color:var(--muted)}
+  .scanlog .tag{margin-left:auto;font-size:10px;color:var(--muted-2)}
+
+  footer{margin-top:22px;display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:space-between;
+    font-size:10.5px;color:var(--muted-2);line-height:1.7}
+  footer a{color:var(--muted);text-decoration:none;border-bottom:1px dotted var(--muted-2)}
+  .banner{margin-bottom:12px;padding:10px 13px;border-radius:12px;font-size:12px;font-weight:600;
+    background:rgba(246,70,93,.1);border:1px solid rgba(246,70,93,.32);color:#ffb3bf}
+  .banner.gold{background:rgba(240,185,11,.1);border-color:rgba(240,185,11,.32);color:#f6d97a}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="glow"></div>
+<div class="wrap">
+
+  <header>
+    <div class="logo">₿</div>
+    <div class="brand">
+      <h1>BINANCE FUTURES <em>S1-B 2x</em></h1>
+      <p class="sub">binance-quant-bot · CellDC 공폰(SM-S918N) · USDCⓈ-M 7종목 ·
+        <a href="solana.html">솔라나 퀀트 아카이브 ↗</a></p>
+    </div>
+    <div class="head-right">
+      <div class="seg" id="curToggle" role="group" aria-label="표시 통화">
+        <button type="button" data-cur="USD" class="on">USD</button>
+        <button type="button" data-cur="KRW">KRW</button>
+      </div>
+      <div class="status"><span class="dot" id="dot"></span><span id="statusText">불러오는 중…</span></div>
+      <button class="icon-btn" id="refreshBtn" title="지금 새로고침" aria-label="새로고침">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <div id="haltBanner" class="banner hidden"></div>
+
+  <!-- HERO -->
+  <div class="grid hero">
+    <div class="card">
+      <div class="label">총 평가자산 <span class="h" id="eqUnit">USDC</span></div>
+      <div class="big" id="equity">—</div>
+      <div class="row">
+        <span class="pill flat" id="pnlPill">원금 대비 —</span>
+        <span class="pill flat" id="availPill">가용 —</span>
+        <span class="pill flat" id="levPill">CROSSED 2x</span>
+      </div>
+      <div class="subtxt" id="eqNote" style="margin-top:7px;font-size:10.5px;color:var(--muted-2)">시세 불러오는 중…</div>
+      <div class="divider"></div>
+      <div class="label" style="font-size:10px;margin-bottom:2px">평가자산 추이
+        <span class="h">· 봇 스냅샷 관측</span></div>
+      <svg class="spark" id="spark" viewBox="0 0 320 66" preserveAspectRatio="none" aria-label="평가자산 추이"></svg>
+    </div>
+
+    <div class="card">
+      <div class="label">회로차단기 안전선</div>
+      <div class="v down" id="floor">$95.00</div>
+      <div class="subtxt" id="floorSub">여유 —</div>
+      <div class="gauge">
+        <div class="gauge-track">
+          <div class="gauge-fill" id="gaugeFill" style="width:0%"></div>
+          <span class="floor"></span>
+        </div>
+        <div class="gauge-lbl"><span id="gaugeLo">$95.00</span><span id="gaugeHi">원금 $128.85</span></div>
+      </div>
+      <div class="divider"></div>
+      <div class="row">
+        <span class="pill mute" id="marginPill">—</span>
+        <span class="pill mute" id="posModePill">—</span>
+      </div>
+      <div class="subtxt" id="floorNote" style="margin-top:6px;font-size:10.5px;color:var(--muted-2)">
+        평가자산이 $95.00 아래로 가면 보유 포지션을 전량 청산하고 자동 정지합니다.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="label">누적 실현손익</div>
+      <div class="v" id="realized">—</div>
+      <div class="subtxt" id="realizedSub">청산 거래 —</div>
+      <div class="divider"></div>
+      <div class="label">현재 총 노출</div>
+      <div class="v" id="gross" style="font-size:17px">—</div>
+      <div class="subtxt" id="grossSub">상한 —</div>
+      <div class="divider"></div>
+      <div class="label">봇 가동</div>
+      <div class="subtxt" id="uptime" style="margin-top:3px">—</div>
+    </div>
+  </div>
+
+  <!-- STRATEGY -->
+  <div class="card" style="margin-top:12px">
+    <h2><span class="bar"></span>전략 스펙<span class="hint" id="stratHint">S1-B 2x</span></h2>
+    <div class="badges" id="badges"></div>
+    <div class="subtxt" id="stratText" style="margin-top:9px;font-size:11px;color:var(--muted-2)">—</div>
+  </div>
+
+  <!-- POSITIONS -->
+  <div class="card" style="margin-top:12px">
+    <h2><span class="bar"></span>보유 포지션<span class="hint" id="posHint">30초마다 손절·트레일 감시</span></h2>
+    <div id="posBody"><div class="empty">불러오는 중…</div></div>
+  </div>
+
+  <!-- SCAN -->
+  <div class="card" style="margin-top:12px">
+    <h2><span class="bar"></span>7종목 스캔<span class="hint" id="scanHint">—</span></h2>
+    <div class="row" style="margin-bottom:11px">
+      <span class="pill mute" id="lastScanPill">마지막 스캔 —</span>
+      <span class="pill y" id="nextScanPill">다음 스캔 —</span>
+    </div>
+    <div class="subtxt" id="nearSig" style="margin-bottom:10px;font-size:11px;line-height:1.7"></div>
+    <div class="symgrid" id="symGrid"></div>
+    <div class="subtxt" style="margin-top:10px;font-size:10.5px;color:var(--muted-2);line-height:1.6">
+      진입 조건: 4시간 확정봉 종가가 40봉 고가를 위로 돌파(롱) 또는 저가를 아래로 돌파(숏) <b>그리고</b>
+      직전 봉 볼린저밴드 폭이 최근 120봉 하위 <span id="gateTxt">20</span>% 이하(압축)일 때만. 노란 선이 <span id="gateTxt2">20</span>% 기준선입니다.
+    </div>
+  </div>
+
+  <!-- TRADES -->
+  <div class="card" style="margin-top:12px">
+    <h2><span class="bar"></span>체결 · 손익 내역<span class="hint" id="tradeHint">최근 20건</span></h2>
+    <div id="tradeBody"><div class="empty">불러오는 중…</div></div>
+  </div>
+
+  <!-- SCAN LOG -->
+  <div class="card" style="margin-top:12px">
+    <h2><span class="bar"></span>스캔 로그<span class="hint">최근 12회</span></h2>
+    <ul class="scanlog" id="scanLog"><li><span class="r">불러오는 중…</span></li></ul>
+  </div>
+
+  <footer>
+    <div class="l">
+      데이터 · <span class="mono">hub.celldc.top/apps/binance-quant-bot/bot/status</span> (읽기전용 스냅샷) ·
+      갱신 <span id="footUpdated">—</span><br>
+      시세 <span id="footLive">—</span><br>
+      환율 <span id="footFx">—</span> · 이 페이지에는 API 키·개인키가 포함되지 않습니다.
+    </div>
+    <div>투자 권유가 아닙니다 · 실제 주문은 공폰의 봇만 수행</div>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  const $ = (id) => document.getElementById(id);
+  const S = { snap: null, hist: null, cur: localStorage.getItem("bq.cur") || "USD", krw: 1400 };
+
+  const WHY = {
+    no_breakout: "돌파 없음",
+    long_blocked_squeeze: "상방 돌파·압축 미달",
+    short_blocked_squeeze: "하방 돌파·압축 미달",
+    long: "LONG 신호",
+    short: "SHORT 신호",
+    warmup: "데이터 부족",
+    unknown: "—"
+  };
+  const REASON = {
+    startup: "봇 시작", manual_refresh: "수동 갱신", bar_close: "4시간봉 마감",
+    reconcile: "정합성 점검"
+  };
+  const CLOSE_REASON = {
+    trail_stop: "트레일 손절", stop_loss: "손절", take_profit: "익절",
+    exchange_closed: "거래소 청산", circuit_breaker: "회로차단기",
+    manual_flatten: "수동 청산", reverse: "반대신호"
+  };
+
+  /* ---------- formatting ---------- */
+  const num = (v) => { const n = (typeof v === "number") ? v : parseFloat(v); return isFinite(n) ? n : null; };
+  const nf = (v, d) => (v === null || v === undefined || !isFinite(v))
+    ? "—" : Number(v).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const usd = (v, d = 2) => (v === null || v === undefined || !isFinite(v)) ? "—"
+    : (v < 0 ? "−$" + nf(-v, d) : "$" + nf(v, d));
+  const krw = (v) => (v === null || v === undefined || !isFinite(v)) ? "—"
+    : (v < 0 ? "−₩" + Math.round(-v * S.krw).toLocaleString("ko-KR") : "₩" + Math.round(v * S.krw).toLocaleString("ko-KR"));
+  const money = (v, d = 2) => S.cur === "KRW" ? krw(v) : usd(v, d);
+  const signed = (v, d = 2, cur = false) => {
+    if (v === null || v === undefined || !isFinite(v)) return "—";
+    const s = (cur ? money(Math.abs(v), d) : nf(Math.abs(v), d));
+    return (v > 0 ? "+" : v < 0 ? "−" : "") + s;
+  };
+  const pct = (v, d = 2) => (v === null || v === undefined || !isFinite(v)) ? "—"
+    : (v > 0 ? "+" : v < 0 ? "−" : "") + nf(Math.abs(v), d) + "%";
+  const priceDp = (p) => {
+    const a = Math.abs(p || 0);
+    if (a >= 1000) return 2; if (a >= 10) return 2; if (a >= 1) return 3;
+    if (a >= 0.1) return 4; if (a >= 0.01) return 5; return 6;
+  };
+  const px = (p) => (p === null || p === undefined || !isFinite(p)) ? "—" : "$" + nf(p, priceDp(p));
+  const cls = (v) => v > 0 ? "up" : v < 0 ? "down" : "";
+  const short = (sym) => sym ? sym.replace(/USDC$/, "") : "—";
+  const esc = (s) => String(s === null || s === undefined ? "" : s)
+    .replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  /* ---------- fetch ---------- */
+  async function loadAll() {
+    const bust = "?t=" + Date.now();
+    const [sRes, hRes] = await Promise.allSettled([
+      fetch("binance_status.json" + bust, { cache: "no-store" }),
+      fetch("binance_history.json" + bust, { cache: "no-store" })
+    ]);
+    let snap = null;
+    if (sRes.status === "fulfilled" && sRes.value.ok) {
+      try { snap = await sRes.value.json(); } catch (e) { snap = null; }
+    }
+    if (hRes.status === "fulfilled" && hRes.value.ok) {
+      try { S.hist = await hRes.value.json(); } catch (e) { /* 이전 값 유지 */ }
+    }
+    if (!snap) throw new Error("status snapshot unavailable");
+    S.snap = snap;
+    const fx = snap.fx || {};
+    if (fx.usd_krw) S.krw = fx.usd_krw;
+    render();
+  }
+
+  function ageMin() {
+    if (!S.snap || !S.snap.generated_at_ms) return null;
+    return (Date.now() - S.snap.generated_at_ms) / 60000;
+  }
+
+  /* ---------- header ---------- */
+  function renderHeader() {
+    const b = S.snap.bot;
+    const dot = $("dot"), st = $("statusText");
+    let dotCls = "live", state = "<b>RUNNING</b>";
+    if (b.state === "HALTED") { dotCls = "halt"; state = "<b>HALTED</b> · 회로차단기 정지"; }
+    else if (b.state === "PAUSED") { dotCls = "pause"; state = "<b>PAUSED</b> · 일시정지"; }
+
+    const mins = ageMin();
+    if (liveOn()) {
+      // 공개 시세 API 연동 성공 → 배지를 실시간 시세로
+      st.innerHTML = state + " · 실시간 시세 " + hhmmss(S.liveTs);
+    } else {
+      // 시세 API 실패·타임아웃 → 스냅샷 숫자·기존 배지로 자연 폴백
+      st.innerHTML = "<b>스냅샷</b> · " + (mins !== null ? Math.round(mins) + "분 전 관측" : "시세 미연결");
+      if (dotCls === "live" && mins !== null && mins > 20) dotCls = "pause";
+    }
+    dot.className = "dot " + dotCls;
+
+    const banner = $("haltBanner");
+    if (b.halted) {
+      banner.className = "banner";
+      banner.innerHTML = "🛑 <b>회로차단기 발동</b> — " + esc(b.halt_reason || "사유 미기록") +
+        (b.halted_at ? " · " + esc(fmtKst(b.halted_at)) : "") +
+        "<br><span style='font-weight:500;color:var(--muted)'>보유 포지션은 전량 청산됐고, 재개는 수동 승인 전까지 차단됩니다.</span>";
+    } else if (b.paused) {
+      banner.className = "banner gold";
+      banner.innerHTML = "⏸ <b>봇 일시정지</b> — 신규 진입이 멈춰 있습니다.";
+    } else {
+      banner.className = "banner hidden";
+    }
+  }
+
+  // 시세 배지용 "HH:MM:SS" (KST 고정)
+  function hhmmss(ms) {
+    if (!ms) return "--:--:--";
+    const d = new Date(ms);
+    if (isNaN(d)) return "--:--:--";
+    try {
+      const p = {};
+      new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", hour12: false,
+        hour: "2-digit", minute: "2-digit", second: "2-digit" })
+        .formatToParts(d).forEach((x) => { if (x.type !== "literal") p[x.type] = x.value; });
+      const h = (p.hour === "24" ? "00" : p.hour);
+      return h + ":" + p.minute + ":" + p.second;
+    } catch (e) {
+      return d.toISOString().slice(11, 19);
+    }
+  }
+
+  function fmtKst(iso) {
+    if (!iso) return "—";
+    const d = new Date(iso);
+    if (isNaN(d)) return iso;
+    return kstParts(d, { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+  }
+
+  // "MM-DD HH:mm KST" 형태 (Safari/삼성 인터넷에서도 안정적)
+  function kstParts(d, opt) {
+    try {
+      const f = new Intl.DateTimeFormat("ko-KR", Object.assign({ timeZone: "Asia/Seoul", hour12: false }, opt));
+      const p = {};
+      f.formatToParts(d).forEach((x) => { if (x.type !== "literal") p[x.type] = x.value; });
+      let out = "";
+      if (p.month) out += p.month.replace(/\D/g, "").padStart(2, "0") + "-";
+      if (p.day) out += p.day.replace(/\D/g, "").padStart(2, "0") + " ";
+      if (p.hour !== undefined) out += p.hour + ":" + p.minute;
+      if (p.second) out += ":" + p.second;
+      return out.trim() + (opt && opt.second ? " KST" : "");
+    } catch (e) {
+      return d.toISOString();
+    }
+  }
+
+  /* ---------- hero ---------- */
+  // 실시간 시세 기반 재계산: 지갑 잔고(스냅샷) + 실시간 미실현손익 = 평가자산
+  function liveAcct() {
+    if (!S.snap || !liveOn()) return null;
+    const a = S.snap.account || {}, sf = S.snap.safety || {};
+    const wallet = num(a.wallet_usdc);
+    if (wallet === null) return null;
+    const lev0 = num(a.leverage) || 2;
+    let upnl = 0, gross = 0, margin = 0, missing = 0;
+    (S.snap.positions || []).forEach((p) => {
+      const qty = Math.abs(num(p.qty) || 0);
+      const entry = num(p.entry);
+      const lev = num(p.leverage) || lev0;
+      const lp = livePx(p.symbol);
+      if (lp === null || entry === null || !qty) {
+        missing++;
+        upnl += num(p.upnl) || 0; gross += num(p.notional) || 0; margin += (num(p.notional) || 0) / lev;
+        return;
+      }
+      const sgn = p.dir === "SHORT" ? -1 : 1;
+      const n = qty * lp;
+      upnl += (lp - entry) * qty * sgn;
+      gross += n;
+      margin += n / lev;
+    });
+    const snapEq = num(a.equity_usdc), snapUp = num(a.unrealized_usdc);
+    // 스냅샷에 이미 반영된 펀딩·수수료 미세 차분을 그대로 유지해 로드 순간에 숫자가 튀지 않게 한다
+    let offset = 0;
+    if (snapEq !== null && snapUp !== null && snapEq !== 0) {
+      const d = snapEq - (wallet + snapUp);
+      if (Math.abs(d) < Math.max(1, Math.abs(snapEq) * 0.01)) offset = d;
+    }
+    const equity = wallet + upnl + offset;
+    const floor = num(sf.floor_usd), principal = num(sf.principal_usd);
+    const buffer = floor === null ? null : equity - floor;
+    return {
+      live: true, wallet: wallet, upnl: upnl, offset: offset, equity: equity, gross: gross, margin: margin, missing: missing,
+      available: equity - margin,
+      grossCap: equity * lev0,
+      grossPct: equity ? gross / equity * 100 : null,
+      buffer: buffer,
+      bufferPct: (equity && buffer !== null) ? buffer / equity * 100 : null,
+      pnl: principal === null ? null : equity - principal,
+      pnlPct: principal ? (equity - principal) / principal * 100 : null,
+      toFloorFromPrincipalPct: (principal && floor !== null) ? (floor / principal - 1) * 100 : null
+    };
+  }
+
+  // 시세가 끊기면(또는 포지션 0) 봇 스냅샷 값을 그대로 쓴다
+  function acctNow() {
+    const la = liveAcct();
+    if (la) return la;
+    const a = S.snap.account || {}, sf = S.snap.safety || {};
+    return {
+      live: false, wallet: num(a.wallet_usdc),
+      equity: num(a.equity_usdc), upnl: num(a.unrealized_usdc), gross: num(a.gross_notional),
+      available: num(a.available_usdc), grossCap: num(a.gross_cap_usd), grossPct: num(a.gross_pct),
+      buffer: num(sf.buffer_usd), bufferPct: num(sf.buffer_pct),
+      pnl: num(sf.pnl_usd), pnlPct: num(sf.pnl_pct),
+      toFloorFromPrincipalPct: num(sf.to_floor_from_principal_pct), missing: 0
+    };
+  }
+
+  function renderHero(paintSpark) {
+    const a = S.snap.account, sf = S.snap.safety, A = acctNow();
+    $("eqUnit").textContent = S.cur === "KRW" ? "KRW 환산" : "USDC";
+    $("equity").innerHTML = money(A.equity, 2) + "<small>" + (S.cur === "KRW" ? "KRW" : "USDC") + "</small>";
+
+    const p = $("pnlPill");
+    p.className = "pill " + (A.pnlPct > 0 ? "g" : A.pnlPct < 0 ? "r" : "flat");
+    p.textContent = "원금 " + money(sf.principal_usd, 2) + " 대비 " + signed(A.pnl, 2, true) + " (" + pct(A.pnlPct) + ")";
+
+    $("availPill").textContent = "가용 " + money(A.available, 2);
+    $("levPill").textContent = (a.margin_mode || "CROSSED") + " " + (a.leverage || 2) + "x";
+
+    const mins = ageMin();
+    $("eqNote").innerHTML = A.live
+      ? "<b style='color:#0ECB81'>● 실시간 재계산</b> · 지갑 " + money(A.wallet, 2) + " + 미실현 " + signed(A.upnl, 2, true) +
+        (A.missing ? " <span style='color:var(--warn)'>· 누락 " + A.missing + "건은 스냅샷</span>" : "")
+      : "봇 스냅샷 기준" + (mins !== null ? " · " + Math.round(mins) + "분 전 관측" : "");
+
+    $("floor").textContent = money(sf.floor_usd, 2);
+    $("floorSub").innerHTML = "여유 <b class='" + (A.buffer > 0 ? "up" : "down") + "'>" + money(A.buffer, 2) +
+      "</b> · 자산의 " + nf(A.bufferPct, 1) + "%<br><span style='color:var(--muted-2)'>원금 대비 " +
+      nf(A.toFloorFromPrincipalPct, 1) + "% 하락 지점</span>";
+
+    const top = Math.max(sf.principal_usd, A.equity);
+    const span = top - sf.floor_usd;
+    const w = span > 0 ? Math.max(0, Math.min(100, (A.equity - sf.floor_usd) / span * 100)) : 0;
+    $("gaugeFill").style.width = w.toFixed(1) + "%";
+    $("gaugeLo").textContent = money(sf.floor_usd, 0);
+    $("gaugeHi").textContent = "원금 " + money(sf.principal_usd, 0);
+    $("floorNote").textContent = "평가자산이 " + money(sf.floor_usd, 2) +
+      " 아래로 가면 보유 포지션을 전량 청산하고 자동 정지합니다.";
+
+    $("marginPill").textContent = (a.margin_mode || "CROSSED") + " 마진";
+    $("posModePill").textContent = (a.position_mode || "one-way") + " 포지션";
+
+    const r = $("realized");
+    r.className = "v " + cls(S.snap.realized_pnl);
+    r.innerHTML = signed(S.snap.realized_pnl, 2, true) + "<small>" + (S.cur === "KRW" ? "KRW" : "USDC") + "</small>";
+    $("realizedSub").textContent = "청산 " + S.snap.trades_count + "건" +
+      (S.snap.win_rate !== null && S.snap.win_rate !== undefined ? " · 승률 " + nf(S.snap.win_rate, 0) + "%" : "");
+
+    $("gross").innerHTML = money(A.gross, 2) + "<small>" +
+      (A.grossPct === null || A.grossPct === undefined ? "" : " · 자산의 " + nf(A.grossPct, 0) + "%") + "</small>";
+    $("grossSub").textContent = "상한 " + money(A.grossCap, 2) + " (2.0x)";
+
+    const up = S.snap.bot.uptime_sec;
+    $("uptime").textContent = up === null || up === undefined ? "—"
+      : (up > 86400 ? Math.floor(up / 86400) + "일 " : "") + Math.floor((up % 86400) / 3600) + "시간 " + Math.floor((up % 3600) / 60) + "분째 연속";
+
+    if (paintSpark !== false) drawSpark();
+  }
+
+  /* ---------- sparkline ---------- */
+  function drawSpark() {
+    const svg = $("spark");
+    const W = 320, H = 66, pad = 4;
+    const pts = ((S.hist && S.hist.points) || []).slice(-400);
+    const A = acctNow();
+    if (A && isFinite(A.equity)) pts.push({ e: A.equity }); // 마지막 점 = 지금 평가자산
+    if (pts.length < 2) {
+      svg.innerHTML = "<text x='4' y='38' fill='#5c6072'>추이 데이터가 쌓이는 중…</text>";
+      return;
+    }
+    const es = pts.map((p) => p.e);
+    const principal = S.snap.safety.principal_usd;
+    const mid = es.reduce((a, b) => a + b, 0) / es.length;
+    let lo = Math.min(...es), hi = Math.max(...es);
+    const minSpan = Math.max(Math.abs(mid) * 0.002, 0.02);
+    if (hi - lo < minSpan) { const c = (hi + lo) / 2; lo = c - minSpan / 2; hi = c + minSpan / 2; }
+    const padY = (hi - lo) * 0.18;
+    lo -= padY; hi += padY;
+    const x = (i) => pad + (i / (pts.length - 1)) * (W - pad * 2);
+    const y = (v) => H - pad - ((v - lo) / (hi - lo)) * (H - pad * 2);
+    const line = pts.map((p, i) => (i ? "L" : "M") + x(i).toFixed(1) + " " + y(p.e).toFixed(1)).join(" ");
+    const area = line + " L" + x(pts.length - 1).toFixed(1) + " " + (H - pad) + " L" + x(0).toFixed(1) + " " + (H - pad) + " Z";
+    const lastV = es[es.length - 1];
+    const upCol = lastV >= es[0] ? "#0ECB81" : "#F6465D";
+    const pLine = (principal > lo && principal < hi)
+      ? "<line x1='" + pad + "' x2='" + (W - pad) + "' y1='" + y(principal).toFixed(1) + "' y2='" + y(principal).toFixed(1) +
+        "' stroke='rgba(240,185,11,.4)' stroke-width='1' stroke-dasharray='4 4'/>"
+      : "";
+    svg.innerHTML =
+      "<defs><linearGradient id='gsp' x1='0' y1='0' x2='0' y2='1'>" +
+      "<stop offset='0%' stop-color='" + upCol + "' stop-opacity='.28'/>" +
+      "<stop offset='100%' stop-color='" + upCol + "' stop-opacity='0'/></linearGradient></defs>" +
+      pLine +
+      "<path d='" + area + "' fill='url(#gsp)'/>" +
+      "<path d='" + line + "' fill='none' stroke='" + upCol + "' stroke-width='1.8' stroke-linejoin='round'/>" +
+      "<circle cx='" + x(pts.length - 1).toFixed(1) + "' cy='" + y(lastV).toFixed(1) + "' r='2.6' fill='" + upCol + "'/>";
+  }
+
+  /* ---------- strategy ---------- */
+  function renderStrategy() {
+    const st = S.snap.strategy || {};
+    const rf = (st.params || {}).riskFrac;
+    const badges = (st.badges || []).map((b) =>
+      rf != null && /^리스크 /.test(b) ? "리스크 " + +(rf * 100).toFixed(2) + "%" : b);
+    $("badges").innerHTML = badges.map((b, i) =>
+      "<span class='badge" + (i === 0 ? "" : " dim") + "'>" + esc(b) + "</span>").join("");
+    $("stratHint").textContent = st.name || "S1-B 2x";
+    $("stratText").textContent = st.text || "";
+  }
+
+  /* ---------- live price (바이낸스 공개 시세 API · 키 0건) ----------
+     1) WS 선물 마크가  wss://fstream.invalid/market/stream?streams=…@markPrice@1s
+     2) REST 선물 마크가 https://fapi.invalid/fapi/v1/premiumIndex
+     3) REST 선물 체결가 https://fapi.binance.com/fapi/v1/ticker/price
+     4) REST 현물 대체   https://data-api.binance.vision/api/v3/ticker/price (USDC→USDT)
+     전부 실패하면 스냅샷 숫자를 그대로 두고 배지를 "스냅샷 · N분 전 관측"으로 되돌린다. */
+  S.live = {}; S.liveTs = 0; S.liveSrc = ""; S.liveErr = ""; S.priceAt = 0;
+  const liveOn = () => Date.now() - S.liveTs < 20000;
+  const livePx = (sym) => (liveOn() && isFinite(S.live[sym])) ? S.live[sym] : null;
+
+  // 시세가 필요한 종목 = 스캔 7종목 + 보유 포지션
+  function universe() {
+    const out = [];
+    const add = (s) => { if (s && out.indexOf(s) < 0) out.push(s); };
+    ((S.snap && S.snap.scan && S.snap.scan.symbols) || []).forEach((x) => add(x.symbol));
+    ((S.snap && S.snap.positions) || []).forEach((x) => add(x.symbol));
+    return out;
+  }
+
+  // 타임아웃 있는 JSON GET (캐시 금지)
+  function fetchJson(url, ms) {
+    const ctl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    const timer = ctl ? setTimeout(() => ctl.abort(), ms || 4500) : null;
+    return fetch(url, { cache: "no-store", signal: ctl ? ctl.signal : undefined })
+      .then((res) => { if (!res.ok) throw new Error("HTTP " + res.status); return res.json(); })
+      .then((j) => { if (timer) clearTimeout(timer); return j; },
+            (e) => { if (timer) clearTimeout(timer); throw e; });
+  }
+
+  // 최초 로드·새로고침·폴링이 공통으로 쓰는 시세 진입점
+  let priceBusy = false;
+  async function fetchPrices() {
+    const syms = universe();
+    if (!syms.length || priceBusy) return false;
+    priceBusy = true;
+    try {
+      const spot = syms.map((s) => s.replace(/USDC$/, "USDT"));
+      const sources = [
+        { name: "선물 마크가", url: "https://fapi.invalid/fapi/v1/premiumIndex",
+          pick: (j) => { const o = {}; (Array.isArray(j) ? j : []).forEach((x) => {
+            if (x && syms.indexOf(x.symbol) >= 0 && num(x.markPrice) !== null) o[x.symbol] = num(x.markPrice); }); return o; } },
+        { name: "선물 체결가", url: "https://fapi.invalid/fapi/v1/ticker/price?symbols=" + encodeURIComponent(JSON.stringify(syms)),
+          pick: (j) => { const o = {}; (Array.isArray(j) ? j : []).forEach((x) => {
+            if (x && syms.indexOf(x.symbol) >= 0 && num(x.price) !== null) o[x.symbol] = num(x.price); }); return o; } },
+        { name: "현물 대체", url: "https://data-api.invalid/api/v3/ticker/price?symbols=" + encodeURIComponent(JSON.stringify(spot)),
+          pick: (j) => { const m = {}; (Array.isArray(j) ? j : []).forEach((x) => { if (x) m[x.symbol] = num(x.price); });
+            const o = {}; syms.forEach((s) => { const v = m[s.replace(/USDC$/, "USDT")]; if (v !== null && v !== undefined) o[s] = v; }); return o; } }
+      ];
+      const errs = [];
+      for (const src of sources) {
+        try {
+          const got = src.pick(await fetchJson(src.url, 4500));
+          const ok = syms.filter((s) => got[s] !== null && got[s] !== undefined && got[s] > 0);
+          if (!ok.length) { errs.push(src.name + " 0건"); continue; }
+          ok.forEach((s) => { S.live[s] = got[s]; });
+          S.liveTs = Date.now(); S.priceAt = S.liveTs; S.liveSrc = src.name;
+          S.liveErr = ok.length < syms.length ? src.name + " 일부 " + ok.length + "/" + syms.length : "";
+          return true;
+        } catch (e) {
+          errs.push(src.name + " " + (e && e.name === "AbortError" ? "시간초과" :
+            (e && e.message ? String(e.message).replace(/^HTTP /, "") : "차단")));
+        }
+      }
+      S.liveErr = errs.join(" · ");
+      return false;
+    } finally { priceBusy = false; }
+  }
+
+  let wsSyms = "", ws = null, wsRetry = 0, liveTimer = null;
+  function liveConnect() {
+    const syms = ((S.snap && S.snap.scan && S.snap.scan.symbols) || []).map((x) => x.symbol)
+      .concat(((S.snap && S.snap.positions) || []).map((x) => x.symbol));
+    const key = Array.from(new Set(syms)).sort().join(",");
+    if (!key || (key === wsSyms && ws && ws.readyState <= 1)) return;
+    wsSyms = key;
+    if (ws) { ws.onclose = null; ws.close(); }
+    const streams = key.split(",").map((x) => x.toLowerCase() + "@markPrice@1s").join("/");
+    try { ws = new WebSocket("wss://fstream.invalid/market/stream?streams=" + streams); } catch (e) { return; }
+    ws.onmessage = (ev) => {
+      try {
+        const d = JSON.parse(ev.data).data;
+        if (d && d.s && d.p) { S.live[d.s] = +d.p; S.liveTs = Date.now(); S.wsTs = Date.now(); S.liveSrc = "WS 마크가"; wsRetry = 0; }
+      } catch (e) { /* ignore */ }
+      if (!liveTimer) liveTimer = setTimeout(() => { liveTimer = null; renderLive(); }, 1000);
+    };
+    ws.onerror = () => { S.liveErr = "WS 오류"; };
+    ws.onclose = (ev) => {
+      ws = null; wsSyms = "";
+      if (!S.wsTs && wsRetry >= 3) {
+        // 3번 실패 → REST 폴링으로 전환, 10분 뒤 WS 재시도
+        S.liveErr = "WS 연결 실패 · REST 시세로 대체";
+        setTimeout(() => { wsRetry = 0; liveConnect(); }, 600000);
+        return;
+      }
+      S.liveErr = "WS 끊김(" + ev.code + ")";
+      setTimeout(() => { liveConnect(); }, Math.min(60000, 2000 * Math.pow(2, wsRetry++)));
+    };
+  }
+  // REST 폴백: WS가 8초 넘게 무소식이면 4초마다 공개 시세 API 폴링
+  async function restPoll() {
+    if (!S.snap) return;
+    if (Date.now() - (S.wsTs || 0) < 8000) return;
+    if (await fetchPrices()) renderLive();
+  }
+  setInterval(restPoll, 4000);
+  // WS 생존 여부와 무관하게 45초 이상 REST 재조회가 없었으면 무조건 한 번 더 (시세·평가자산 최신화)
+  setInterval(() => {
+    if (S.snap && Date.now() - S.priceAt > 45000) fetchPrices().then((ok) => { if (ok) renderLive(); });
+  }, 15000);
+  // 5초마다 화면 재계산 — 시세가 끊기면 자동으로 스냅샷 표시로 복귀
+  setInterval(() => { if (S.snap) renderLive(); }, 5000);
+
+  /* ---------- positions ---------- */
+  function renderPositions() {
+    const list = S.snap.positions || [];
+    const body = $("posBody");
+    $("posHint").textContent = list.length
+      ? list.length + "건 보유 · " + (liveOn() ? "실시간 마크가 기준" : "30초마다 감시")
+      : "30초마다 손절·트레일 감시";
+    if (!list.length) {
+      body.innerHTML = "<div class='empty'><b>현재 0포지션 · 4시간봉 돌파 대기 중</b>" +
+        "<span>7종목 모두 진입 조건(40봉 돌파 + BB 압축)을 기다리고 있습니다.</span></div>";
+      return;
+    }
+    const cards = list.map((p0) => {
+      const lp = livePx(p0.symbol), p = Object.assign({}, p0);
+      if (lp != null) {
+        const sgn = p.dir === "SHORT" ? -1 : 1;
+        p.mark = lp;
+        if (isFinite(p.entry) && isFinite(p.qty)) p.upnl = (lp - p.entry) * Math.abs(p.qty) * sgn;
+        if (isFinite(p.qty)) p.notional = Math.abs(p.qty) * lp;
+        if (isFinite(p.stop)) p.dist_to_stop_pct = sgn * (lp - p.stop) / lp * 100;
+        const lv = p.leverage || 2;
+        if (isFinite(p.notional) && p.notional > 0 && isFinite(p.upnl)) p.roe = p.upnl / (p.notional / lv) * 100;
+      }
+      const dirCls = p.dir === "LONG" ? "g" : "r";
+      return "<div class='poscard'>" +
+        "<div class='row'><b style='font-size:14px'>" + esc(short(p.symbol)) + "</b>" +
+        "<span class='pill " + dirCls + "'>" + esc(p.dir) + " " + (p.leverage || 2) + "x</span>" +
+        "<span class='pill flat'>" + esc(p.symbol) + "</span>" +
+        "<span class='pill " + (p.upnl > 0 ? "g" : p.upnl < 0 ? "r" : "mute") + "' style='margin-left:auto'>uPnL " +
+        signed(p.upnl, 2, true) + "</span></div>" +
+        "<div class='posgrid'>" +
+        "<div><span>수량</span><b>" + nf(p.qty, 4) + "</b></div>" +
+        "<div><span>명목</span><b>" + money(p.notional, 2) + "</b></div>" +
+        "<div><span>진입가</span><b>" + px(p.entry) + "</b></div>" +
+        "<div><span>현재 마크가" + (lp != null ? " ●" : "") + "</span><b>" + px(p.mark) + "</b></div>" +
+        "<div><span>손절/트레일</span><b class='down'>" + px(p.stop) + "</b></div>" +
+        "<div><span>손절까지</span><b>" + nf(p.dist_to_stop_pct, 2) + "%</b></div>" +
+        "<div><span>ROE" + (lp != null ? " ●" : "") + "</span><b class='" + cls(p.roe) + "'>" + pct(p.roe) + "</b></div>" +
+        "</div>" + (p.opened_at_kst ? "<div class='flag' style='margin-top:7px'>진입 " + esc(p.opened_at_kst) + "</div>" : "") +
+        "</div>";
+    }).join("");
+    body.innerHTML = cards;
+  }
+
+  /* ---------- scan ---------- */
+  function renderScan() {
+    const sc = S.snap.scan || {};
+    let syms = sc.symbols || [];
+    $("scanHint").textContent = "4시간 확정봉 기준";
+    $("lastScanPill").textContent = "마지막 스캔 " + (sc.ts_kst ? sc.ts_kst.replace(" KST", "") : "—");
+
+    const vp = ((S.snap.strategy || {}).params || {}).volPct;
+    const gatePct = vp != null ? +(vp * 100).toFixed(1) : 20;
+    $("gateTxt").textContent = gatePct; $("gateTxt2").textContent = gatePct;
+
+    // 신호까지 거리 요약: 40봉 고가/저가 돌파까지 남은 % (가까운 순)
+    syms = syms.map((s0) => {
+      const lp = livePx(s0.symbol);
+      if (lp == null) return s0;
+      const s = Object.assign({}, s0, { price: lp });
+      if (s.high40) s.dist_to_high_pct = (lp / s.high40 - 1) * 100;
+      if (s.low40) s.dist_to_low_pct = (lp / s.low40 - 1) * 100;
+      return s;
+    });
+    const near = syms.map((s) => {
+      const up = s.dist_to_high_pct == null ? null : -s.dist_to_high_pct;
+      const dn = s.dist_to_low_pct;
+      if (up == null && dn == null) return null;
+      const isUp = dn == null || (up != null && up <= dn);
+      return { s, d: isUp ? up : dn, dir: isUp ? "▲고가" : "▼저가" };
+    }).filter(Boolean).sort((a, b) => a.d - b.d);
+    $("nearSig").innerHTML = near.length ? "<b>신호까지 거리</b> · " + near.map((n) =>
+      "<span style='white-space:nowrap'>" + esc(short(n.s.symbol)) + " " + n.dir + " " +
+      (n.d <= 0 ? "돌파" : nf(n.d, 1) + "%") +
+      (n.s.squeeze ? " <b style='color:#0ECB81'>압축✓</b>" : "") + "</span>").join(" · ") +
+      "<br><span style='color:var(--muted-2)'>" + (liveOn() ? "<b style='color:#0ECB81'>● 실시간</b>(" + esc(S.liveSrc) + ") 현재가 기준 · " :
+        "스냅샷 기준" + (S.liveErr ? " <span style='opacity:.7'>[" + esc(S.liveErr) + "]</span>" : "") + " · ") +
+      "진입 = 4h 종가 돌파 + 압축✓ 동시 충족</span>" : "";
+
+    const grid = syms.map((s) => {
+      const gate = s.bbw_gate_pct;
+      const pass = s.squeeze === true;
+      const sig = s.signal;
+      let badge = "mute", txt = WHY[s.why] || s.why || "—";
+      if (sig === 1) { badge = "g"; txt = "LONG 신호"; }
+      else if (sig === -1) { badge = "r"; txt = "SHORT 신호"; }
+      const w = gate === null || gate === undefined ? 0 : Math.max(2, Math.min(100, gate));
+      return "<div class='sym" + (s.has_position ? " pos" : "") + "'>" +
+        "<div class='symhead'><b>" + esc(short(s.symbol)) + "</b><span class='tk'>" + esc(s.symbol) + "</span>" +
+        "<span class='badge " + (badge === "mute" ? "dim" : "") + "' style='" +
+        (badge === "g" ? "border-color:rgba(14,203,129,.4);color:#0ECB81;background:rgba(14,203,129,.12)" :
+         badge === "r" ? "border-color:rgba(246,70,93,.4);color:#F6465D;background:rgba(246,70,93,.12)" : "") +
+        "'>" + esc(txt) + "</span></div>" +
+        "<div class='symprice'>" + px(s.price) + "<small>4h 종가 " + px(s.close) + "</small></div>" +
+        "<div class='bbw'><div class='bbw-bar'><i class='" + (pass ? "pass" : "") + "' style='width:" + w.toFixed(1) + "%'></i><u style='left:" + gatePct + "%'></u></div>" +
+        "<div class='bbw-lbl'><b>BB폭 " + (gate === null || gate === undefined ? "—" : nf(gate, 1) + "%") + "</b><span>압축 기준 " + gatePct + "%</span></div></div>" +
+        "<div class='symfoot'><span>ATR " + nf(s.atr_pct, 2) + "%</span><span>40봉고가 " + nf(s.dist_to_high_pct, 1) + "%</span></div>" +
+        "</div>";
+    }).join("");
+    $("symGrid").innerHTML = grid || "<div class='empty'>스캔 데이터 없음</div>";
+    renderNextScan();
+  }
+
+  function renderNextScan() {
+    const sc = S.snap.scan || {};
+    const el = $("nextScanPill");
+    if (!sc.next_bar_close_ms) { el.textContent = "다음 스캔 —"; return; }
+    const diff = sc.next_bar_close_ms - Date.now();
+    if (diff <= 0) { el.textContent = "다음 스캔 · 곧 (마감 처리 중)"; return; }
+    const h = Math.floor(diff / 3600000), m = Math.floor((diff % 3600000) / 60000);
+    const when = new Date(sc.next_bar_close_ms).toLocaleTimeString("ko-KR",
+      { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", hour12: false });
+    el.textContent = "다음 스캔 " + when + " · " + (h ? h + "시간 " : "") + m + "분 후";
+  }
+
+  /* ---------- trades ---------- */
+  function renderTrades() {
+    const ts = S.snap.trades || [];
+    const body = $("tradeBody");
+    $("tradeHint").textContent = S.snap.trades_count + "건 누적 · 최근 " + ts.length + "건";
+    if (!ts.length) {
+      body.innerHTML = "<div class='empty'><b>아직 체결된 거래가 없습니다 (0건)</b>" +
+        "<span>신호가 나와 진입하면 여기에 진입·청산·손익이 쌓입니다.</span></div>";
+      return;
+    }
+    const rows = ts.map((t) => {
+      const dir = t.dir === "LONG" ? "<span class='pill g'>LONG</span>" : "<span class='pill r'>SHORT</span>";
+      return "<tr><td class='mono' style='font-size:11px;color:var(--muted)'>" + esc((t.closed_at_kst || "").replace("T", " ").slice(5, 16)) + "</td>" +
+        "<td><b>" + esc(short(t.symbol)) + "</b></td><td>" + dir + "</td>" +
+        "<td class='r'>" + nf(t.qty, 4) + "</td>" +
+        "<td class='r'>" + px(t.entry) + " → " + px(t.exit) + "</td>" +
+        "<td class='r " + cls(t.pnl) + "'>" + signed(t.pnl, 2) + "</td>" +
+        "<td class='r " + cls(t.pnl_pct) + "'>" + pct(t.pnl_pct) + "</td>" +
+        "<td class='r'>" + (t.fees === null || t.fees === undefined ? "—" : nf(t.fees, 4)) + "</td>" +
+        "<td>" + esc(CLOSE_REASON[t.reason] || t.reason || "—") + "</td></tr>";
+    }).join("");
+    body.innerHTML = "<div class='tbl-scroll'><table><thead><tr><th>청산</th><th>종목</th><th>방향</th>" +
+      "<th class='r'>수량</th><th class='r'>진입 → 청산</th><th class='r'>손익</th><th class='r'>%</th>" +
+      "<th class='r'>수수료</th><th>사유</th></tr></thead><tbody>" + rows + "</tbody></table></div>";
+  }
+
+  /* ---------- scan log ---------- */
+  function renderScanLog() {
+    const rows = (S.snap.recent_scans || []).slice(0, 12);
+    const el = $("scanLog");
+    if (!rows.length) { el.innerHTML = "<li><span class='r'>기록 없음</span></li>"; return; }
+    el.innerHTML = rows.map((r) => {
+      const bits = [];
+      if ((r.entries || []).length) bits.push("체결 " + r.entries.map(short).join(", "));
+      else if ((r.signals || []).length) bits.push("신호 " + r.signals.map(short).join(", "));
+      else bits.push("신호 없음");
+      if ((r.skipped || []).length) bits.push("건너뜀: " + r.skipped.join(", "));
+      return "<li><span class='t'>" + esc((r.ts_kst || "").replace(" KST", "").replace(/^\d{4}-/, "")) + "</span>" +
+        "<span class='r'>" + esc(REASON[r.reason] || r.reason || "—") + " · " + esc(bits.join(" · ")) + "</span>" +
+        "<span class='tag'>" + (r.halted ? "HALTED " : "") + money(r.equity, 2) + "</span></li>";
+    }).join("");
+  }
+
+  /* ---------- footer ---------- */
+  function renderFooter() {
+    const g = S.snap.generated_at_ms;
+    $("footUpdated").textContent = g ? kstParts(new Date(g), { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "—";
+    const fx = S.snap.fx || {};
+    $("footFx").textContent = fx.usd_krw ? ("1 USD = " + nf(fx.usd_krw, 2) + " KRW" +
+      (fx.ok ? "" : " (캐시)")) : "—";
+    const fl = $("footLive");
+    if (fl) {
+      fl.textContent = liveOn()
+        ? "실시간 " + hhmmss(S.liveTs) + " · " + S.liveSrc + " (공개 API · 키 불필요 · 미실현 재계산)" + (S.liveErr ? " [" + S.liveErr + "]" : "")
+        : "스냅샷 기준" + (S.liveErr ? " · 시세 미연결 [" + S.liveErr + "]" : " · 시세 연결 중");
+    }
+  }
+
+  // 시세·계산만 다시 훞는 가벼운 재렌더 (스파크라인 제외)
+  function renderLive() {
+    if (!S.snap) return;
+    renderHeader(); renderHero(false); renderPositions(); renderScan(); renderFooter();
+  }
+
+  function render() {
+    renderHeader();
+    renderHero(true);
+    renderStrategy();
+    renderPositions();
+    renderScan();
+    renderTrades();
+    renderScanLog();
+    renderFooter();
+    liveConnect();
+  }
+
+  /* ---------- currency ---------- */
+  function setCur(cur) {
+    S.cur = cur;
+    localStorage.setItem("bq.cur", cur);
+    document.querySelectorAll("#curToggle button").forEach((b) =>
+      b.classList.toggle("on", b.dataset.cur === cur));
+    if (S.snap) render();
+  }
+
+  async function refreshFx() {
+    const sources = [
+      "https://open.er-api.com/v6/latest/USD",
+      "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json"
+    ];
+    for (const url of sources) {
+      try {
+        const r = await fetch(url, { cache: "no-store" });
+        if (!r.ok) continue;
+        const j = await r.json();
+        const rate = Number((j && j.rates && j.rates.KRW) || (j && j.usd && j.usd.krw));
+        if (isFinite(rate) && rate > 500 && rate < 4000) {
+          S.krw = rate;
+          if (S.snap) render();
+          return;
+        }
+      } catch (e) { /* 다음 소스 */ }
+    }
+  }
+
+  /* ---------- boot ---------- */
+  document.getElementById("curToggle").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-cur]");
+    if (b) setCur(b.dataset.cur);
+  });
+
+  async function hardRefresh() {
+    const btn = $("refreshBtn");
+    btn.classList.add("spin");
+    try { await loadAll(); } catch (e) { console.warn(e); }
+    try { await fetchPrices(); } catch (e) { /* 스냅샷 유지 */ }
+    if (S.snap) { renderLive(); drawSpark(); }
+    btn.classList.remove("spin");
+  }
+  $("refreshBtn").addEventListener("click", hardRefresh);
+
+  loadAll().catch((e) => {
+    $("statusText").innerHTML = "<b>오류</b> · 스냅샷 없음";
+    $("dot").className = "dot halt";
+    console.warn(e);
+  }).then(async () => {
+    if (S.snap && S.cur !== "USD") setCur(S.cur);
+    refreshFx();
+    if (!S.snap) return;
+    // 최초 로드에서 바로 공개 시세 API 호출 → 평가자산·미실현손익 즉시 갱신
+    try { if (await fetchPrices()) renderLive(); } catch (e) { /* 스냅샷 유지 */ }
+  });
+
+  setInterval(() => {
+    loadAll().catch(() => {});
+  }, 60000);
+  setInterval(() => { if (S.snap) renderNextScan(); }, 30000);
+})();
+</script>
+</body>
+</html>
