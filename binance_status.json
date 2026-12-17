@@ -1,26 +1,26 @@
 {
  "schema": 1,
- "generated_at": "2026-12-17T19:46:08+09:00",
- "generated_at_ms": 1797504368561,
+ "generated_at": "2026-12-17T19:55:57+09:00",
+ "generated_at_ms": 1797504957589,
  "source": "hub.celldc.top/apps/binance-quant-bot/bot/status",
  "bot": {
-  "state": "RUNNING",
+  "state": "PAUSED",
   "halted": false,
-  "paused": false,
+  "paused": true,
   "halt_reason": null,
   "halted_at": null,
-  "now_kst": "2026-12-17 19:46:08 KST",
-  "uptime_sec": 133334,
+  "now_kst": "2026-12-17 19:55:57 KST",
+  "uptime_sec": 133923,
   "dry_run": false
  },
  "account": {
-  "equity_usdc": 126.1159,
-  "wallet_usdc": 125.72703022,
-  "available_usdc": 105.23033288,
-  "unrealized_usdc": 0.4204,
-  "gross_notional": 41.78,
-  "gross_cap_usd": 252.23,
-  "gross_pct": 33.1,
+  "equity_usdc": 126.1186,
+  "wallet_usdc": 126.14682302,
+  "available_usdc": 126.12159556,
+  "unrealized_usdc": 0.0,
+  "gross_notional": 0.0,
+  "gross_cap_usd": 252.24,
+  "gross_pct": 0.0,
   "leverage": 2,
   "margin_mode": "CROSSED",
   "position_mode": "one-way"
@@ -28,10 +28,10 @@
  "safety": {
   "floor_usd": 95.0,
   "principal_usd": 128.85,
-  "equity_usdc": 126.1159,
-  "pnl_usd": -2.7341,
+  "equity_usdc": 126.1186,
+  "pnl_usd": -2.7314,
   "pnl_pct": -2.12,
-  "buffer_usd": 31.1159,
+  "buffer_usd": 31.1186,
   "buffer_pct": 24.67,
   "floor_drawdown_pct": -24.67,
   "to_floor_from_principal_pct": -26.27
@@ -75,34 +75,7 @@
    "CROSSED 2x"
   ]
  },
- "positions": [
-  {
-   "symbol": "NEARUSDC",
-   "dir": "SHORT",
-   "qty": 7.0,
-   "entry": 2.444,
-   "mark": 2.315,
-   "upnl": 0.903,
-   "stop": 2.37435917,
-   "notional": 16.2,
-   "dist_to_stop_pct": 2.5,
-   "opened_at_kst": "2026-12-15 01:00:42 KST",
-   "leverage": 2
-  },
-  {
-   "symbol": "SOLUSDC",
-   "dir": "SHORT",
-   "qty": 0.45,
-   "entry": 55.77,
-   "mark": 56.83,
-   "upnl": -0.477,
-   "stop": 57.45399212,
-   "notional": 25.57,
-   "dist_to_stop_pct": 1.086,
-   "opened_at_kst": "2026-12-15 09:00:24 KST",
-   "leverage": 2
-  }
- ],
+ "positions": [],
  "scan": {
   "ts_ms": 1797494436703,
   "ts_kst": "2026-12-17 17:00:36 KST",
@@ -295,10 +268,36 @@
    "reason": "exchange_closed",
    "opened_at_kst": "2026-12-15T09:00:25+09:00",
    "closed_at_kst": "2026-12-17T19:31:53+09:00"
+  },
+  {
+   "symbol": "NEARUSDC",
+   "dir": "SHORT",
+   "qty": 7.0,
+   "entry": 2.444,
+   "exit": 2.318,
+   "pnl": 0.8686664,
+   "pnl_pct": 5.08,
+   "fees": 0.0133336,
+   "reason": "manual_flatten",
+   "opened_at_kst": "2026-12-15T01:00:42+09:00",
+   "closed_at_kst": "2026-12-17T19:55:40+09:00"
+  },
+  {
+   "symbol": "SOLUSDC",
+   "dir": "SHORT",
+   "qty": 0.45,
+   "entry": 55.77,
+   "exit": 56.76,
+   "pnl": -0.4657554,
+   "pnl_pct": -1.86,
+   "fees": 0.0202554,
+   "reason": "manual_flatten",
+   "opened_at_kst": "2026-12-15T09:00:24+09:00",
+   "closed_at_kst": "2026-12-17T19:55:40+09:00"
   }
  ],
- "trades_count": 5,
- "realized_pnl": -3.1236,
+ "trades_count": 7,
+ "realized_pnl": -2.7207,
  "recent_scans": [
   {
    "ts_ms": 1797494436703,
@@ -433,7 +432,7 @@
    "halted": false
   }
  ],
- "win_rate": 0.0,
+ "win_rate": 14.3,
  "fx": {
   "usd_krw": 1353.9482,
   "source": "open.er-api.com",
